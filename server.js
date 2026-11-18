@@ -1,0 +1,60 @@
+"use strict";
+
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const port = Number(process.env.PORT || 3000);
+const files = {
+  "/": { name: "index.html", type: "text/html; charset=utf-8" },
+  "/index.html": { name: "index.html", type: "text/html; charset=utf-8" },
+  "/script.js": { name: "script.js", type: "text/javascript; charset=utf-8" },
+  "/style.css": { name: "style.css", type: "text/css; charset=utf-8" }
+};
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error("PORT must be an integer between 1 and 65535.");
+}
+
+const server = http.createServer((request, response) => {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    response.writeHead(405, { Allow: "GET, HEAD" });
+    response.end();
+    return;
+  }
+
+  let pathname;
+  try {
+    pathname = new URL(request.url, "http://localhost").pathname;
+  } catch (error) {
+    response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Bad request");
+    return;
+  }
+
+  const file = files[pathname];
+  if (!file) {
+    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("Not found");
+    return;
+  }
+
+  fs.readFile(path.join(__dirname, file.name), (error, content) => {
+    if (error) {
+      console.error(`Could not read ${file.name}.`, error);
+      response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Could not load page");
+      return;
+    }
+
+    response.writeHead(200, {
+      "Content-Type": file.type,
+      "X-Content-Type-Options": "nosniff"
+    });
+    response.end(request.method === "HEAD" ? undefined : content);
+  });
+});
+
+server.listen(port, "127.0.0.1", () => {
+  console.log(`Mantra Lekhan Notebook is running at http://localhost:${port}`);
+});
