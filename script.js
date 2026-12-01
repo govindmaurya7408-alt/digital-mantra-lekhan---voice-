@@ -1130,6 +1130,7 @@ const elements = {
     home: document.getElementById("homeView"),
     writer: document.getElementById("writerView"),
     saved: document.getElementById("savedView"),
+    profile: document.getElementById("profileView"),
     about: document.getElementById("aboutView")
   },
   language: document.getElementById("languageSelect"),
@@ -1492,6 +1493,9 @@ function translateInterface() {
   updateClock();
   updateProgress();
   updateVoiceButton();
+  window.dispatchEvent(new CustomEvent("mantra:languagechange", {
+    detail: { language: currentLanguage }
+  }));
   if (activePageId && !elements.views.writer.classList.contains("hidden")) {
     const page = getActivePage();
     if (page) updateSaveStatus(page);
@@ -1984,7 +1988,12 @@ function handleSavedAction(event) {
   if (!button) return;
   const page = pages.find(item => item.id === button.dataset.pageId);
   if (!page) return;
-  if (button.dataset.pageAction === "open") openPage(page.id);
+  if (button.dataset.pageAction === "open") {
+    window.MantraAuthClient.withSignedInUser(
+      () => openPage(page.id),
+      { type: "open", pageId: page.id }
+    );
+  }
   if (button.dataset.pageAction === "rename") {
     const nextTitle = window.prompt(text("renamePrompt"), page.title);
     if (nextTitle === null) return;
@@ -2034,7 +2043,9 @@ document.addEventListener("click", event => {
   const action = event.target.closest("[data-action]");
   if (!action) return;
   switch (action.dataset.action) {
-    case "start": startNewPage(); break;
+    case "start":
+      window.MantraAuthClient.withSignedInUser(startNewPage, { type: "start" });
+      break;
     case "save": saveActivePage(); break;
     case "clear": clearPage(); break;
     case "save-custom-mantra": saveCustomMantra(); break;
@@ -2072,16 +2083,32 @@ applyTheme(currentTheme);
 translateInterface();
 makeLines();
 const draft = loadDraft();
-if (draft) {
-  resumeDraftPage(draft);
-} else if (pages.length) {
-  const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
-  activePageId = mostRecent.id;
-  currentLanguage = languages[mostRecent.language] ? mostRecent.language : currentLanguage;
-  elements.language.value = currentLanguage;
-  activePage = { ...mostRecent, lines: [...mostRecent.lines], isSaved: true, isDirty: false };
-  renderPage(activePage);
-  showView("writer");
+if (new URLSearchParams(window.location.search).get("continue") === "write") {
+  window.MantraAuthClient.withSignedInUser(() => {
+    const pendingAction = window.MantraAuthClient.consumePendingWrite();
+    if (pendingAction && pendingAction.type === "open") {
+      openPage(pendingAction.pageId);
+    } else if (pendingAction && pendingAction.type === "resume" && !loadDraft() && pages.length) {
+      const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
+      openPage(mostRecent.id);
+    } else {
+      startNewPage();
+    }
+  });
+} else if (draft || pages.length) {
+  window.MantraAuthClient.withSignedInUser(() => {
+    if (draft) {
+      resumeDraftPage(draft);
+      return;
+    }
+    const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
+    activePageId = mostRecent.id;
+    currentLanguage = languages[mostRecent.language] ? mostRecent.language : currentLanguage;
+    elements.language.value = currentLanguage;
+    activePage = { ...mostRecent, lines: [...mostRecent.lines], isSaved: true, isDirty: false };
+    renderPage(activePage);
+    showView("writer");
+  }, { type: "resume" });
 }
 window.setInterval(updateClock, 1000);
 window.addEventListener("beforeunload", event => {
