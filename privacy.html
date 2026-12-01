@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fbf7ed">
+  <title>Privacy Notice | Digital Mantra Lekhan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="privacy-page">
+  <main class="privacy-shell">
+    <article class="privacy-card">
+      <a href="./" data-language="en" hidden>Back to Digital Mantra Lekhan</a>
+      <a href="./" data-language="hi">डिजिटल मंत्र लेखन पर वापस जाएँ</a>
+      <section data-language="en" hidden>
+        <h1>Privacy Notice</h1>
+        <p>Digital Mantra Lekhan does not collect profile information or upload mantra pages to a server. Pages and drafts are stored in this browser's local storage.</p>
+        <h2>Local storage</h2>
+        <p>People using the same browser profile can see the saved pages. Local storage is not password-protected, and clearing site data may erase it.</p>
+        <h2>Voice typing</h2>
+        <p>Voice recognition may be processed by your browser's speech service, subject to that service's settings and permissions.</p>
+      </section>
+      <section data-language="hi">
+        <h1>गोपनीयता सूचना</h1>
+        <p>डिजिटल मंत्र लेखन आपकी प्रोफ़ाइल जानकारी एकत्र नहीं करता और मंत्र-पृष्ठ सर्वर पर अपलोड नहीं करता। पृष्ठ और ड्राफ़्ट इसी ब्राउज़र के लोकल स्टोरेज में रहते हैं।</p>
+        <h2>लोकल स्टोरेज</h2>
+        <p>इसी ब्राउज़र प्रोफ़ाइल का उपयोग करने वाले लोग सहेजे पृष्ठ देख सकते हैं। लोकल स्टोरेज पासवर्ड-सुरक्षित नहीं है और साइट डेटा साफ़ करने पर मिट सकता है।</p>
+        <h2>आवाज़ से लिखना</h2>
+        <p>आवाज़ की पहचान ब्राउज़र की स्पीच सेवा से प्रोसेस हो सकती है; यह उस सेवा की सेटिंग और अनुमति पर निर्भर करता है।</p>
+      </section>
+    </article>
+  </main>
+  <script>
+    const language = new URLSearchParams(window.location.search).get("lang") === "hi" ? "hi" : "en";
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-language]").forEach(section => {
+      section.hidden = section.dataset.language !== language;
+    });
+  </script>
+</body>
+</html>
