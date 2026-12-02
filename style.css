@@ -71,6 +71,15 @@ h1, h2, p { margin-top: 0; }
 .home-language label { font-size: 12px; font-weight: 600; }
 .home-language select { width: min(100%, 300px); padding: 7px 10px; }
 .home-language small { font-size: 11px; }
+.daily-thought-card { display: flex; align-items: flex-start; gap: 18px; margin-top: 20px; padding: 22px clamp(20px, 4vw, 36px); border: 1px solid #e6d5b6; border-radius: 14px; background: linear-gradient(110deg, #fffdf8 0%, #fbf3e5 100%); box-shadow: 0 8px 24px rgba(89,67,35,.055); }
+.daily-thought-card.is-visible { animation: daily-thought-fade-in .65s ease-out both; }
+.daily-thought-icon { width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 44px; border: 1px solid #ead8b8; border-radius: 50%; background: #f7eddb; font-size: 22px; }
+.daily-thought-content { min-width: 0; }
+.daily-thought-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+.daily-thought-heading h2 { margin: 0; color: #59452c; font-family: "Noto Sans Devanagari", Georgia, serif; font-size: clamp(16px, 2vw, 19px); font-weight: 600; line-height: 1.5; }
+.daily-thought-heading span { color: #79664a; font-size: 11px; }
+.daily-thought-content p { margin: 7px 0 0; color: #514638; font-family: "Noto Sans Devanagari", Georgia, serif; font-size: clamp(15px, 2vw, 18px); line-height: 1.85; }
+@keyframes daily-thought-fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
 .writer-view > .page-heading { justify-content: center; text-align: center; }
@@ -160,6 +169,11 @@ footer a { color: var(--saffron-dark); }
   .sun-disc { width: 145px; height: 145px; font-size: 56px; }
   .hero-description { max-width: 95%; font-size: 13px; }
   .home-bottom { grid-template-columns: 1fr; gap: 11px; }
+  .daily-thought-card { gap: 13px; margin-top: 14px; padding: 17px 15px; }
+  .daily-thought-icon { width: 38px; height: 38px; flex-basis: 38px; font-size: 19px; }
+  .daily-thought-heading { align-items: flex-start; flex-direction: column; gap: 1px; }
+  .daily-thought-heading span { font-size: 10px; }
+  .daily-thought-content p { font-size: 15px; line-height: 1.75; }
   .welcome-card { min-height: 92px; padding: 17px; }
   .home-language { min-height: auto; }
   .page-heading { align-items: flex-start; }
@@ -207,6 +221,11 @@ footer a { color: var(--saffron-dark); }
 :root[data-theme="dark"] .sun-disc { border-color: #725b3c; background: radial-gradient(circle, #413625 0 53%, transparent 54%); color: #d3a25d; }
 :root[data-theme="dark"] .welcome-card, :root[data-theme="dark"] .home-language { border-color: #403a31; background: #24221d; }
 :root[data-theme="dark"] .card-icon { background: #352c21; }
+:root[data-theme="dark"] .daily-thought-card { border-color: #514532; background: linear-gradient(110deg, #26231e 0%, #30291f 100%); box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+:root[data-theme="dark"] .daily-thought-icon { border-color: #594a34; background: #352c21; }
+:root[data-theme="dark"] .daily-thought-heading h2 { color: #f0dfc4; }
+:root[data-theme="dark"] .daily-thought-heading span { color: #c7b28f; }
+:root[data-theme="dark"] .daily-thought-content p { color: #e4d7c3; }
 :root[data-theme="dark"] .title-field, :root[data-theme="dark"] .mantra-picker, :root[data-theme="dark"] .custom-mantra-field { color: #c8bda9; }
 :root[data-theme="dark"] .title-field input, :root[data-theme="dark"] .mantra-picker select, :root[data-theme="dark"] .custom-mantra-field textarea { border-color: #494237; color: var(--ink); background: var(--paper); }
 :root[data-theme="dark"] .title-field input:focus, :root[data-theme="dark"] .mantra-picker select:focus, :root[data-theme="dark"] .custom-mantra-field textarea:focus { border-color: #aa7a43; box-shadow: 0 0 0 3px #3a3024; }
@@ -239,6 +258,7 @@ footer a { color: var(--saffron-dark); }
 
 @media (prefers-reduced-motion: reduce) {
   .mic-indicator-circle::before, .mic-indicator-circle::after { animation: none; }
+  .daily-thought-card.is-visible { animation: none; }
 }
 :root[data-theme="dark"] footer { color: #aa9b83; }
 :root[data-theme="dark"] .toast { border-color: #6d5b41; background: #29241d; color: #eee2d0; }

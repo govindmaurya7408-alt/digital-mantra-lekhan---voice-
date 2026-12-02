@@ -13,6 +13,7 @@ const files = [
   { source: "auth-client.js", output: "auth-client.js" },
   { source: "auth-client-home.js", output: "auth-client-home.js" },
   { source: "profile-client.js", output: "profile-client.js" },
+  { source: "daily-thoughts.js", output: "daily-thoughts.js" },
   { source: "auth-page.js", output: "auth-page.js" },
   { source: "script (1).js", output: "script.js" },
   { source: "style.css", output: "style.css" },

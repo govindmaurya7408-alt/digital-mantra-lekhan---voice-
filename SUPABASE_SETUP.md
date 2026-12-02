@@ -9,12 +9,14 @@
    - `SUPABASE_ANON_KEY`: the project's anon key or `sb_publishable_` key
 
    Never use a service-role or `sb_secret_` key for either variable. The config endpoint rejects service-role JWTs and secret keys.
-4. For local testing, also allow `http://127.0.0.1:3000/index.html` and `http://127.0.0.1:3000/auth.html?mode=reset` in Supabase. In PowerShell, set the same two environment variables before running `npm start`:
+4. For local testing, also allow `http://127.0.0.1:3000/index.html` and `http://127.0.0.1:3000/auth.html?mode=reset` in Supabase. Create a `.env` file in the project root with the same two variables, then run `npm start`:
 
    ```powershell
-   $env:SUPABASE_URL = "https://your-project.supabase.co"
-   $env:SUPABASE_ANON_KEY = "your-public-anon-or-publishable-key"
+   SUPABASE_URL=https://your-project.supabase.co
+   SUPABASE_ANON_KEY=your-public-anon-or-publishable-key
    npm start
    ```
+
+   Local startup reads `.env` using Node.js 22.9 or later. The file is ignored by Git. Existing process environment variables take precedence.
 
 The browser receives only the public anon/publishable key. Supabase Auth handles passwords and sessions; profile rows are created by the database trigger and are protected by RLS.
