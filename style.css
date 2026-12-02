@@ -159,8 +159,7 @@ footer a { color: var(--saffron-dark); }
 
 @media (max-width: 850px) {
   .site-header { flex-wrap: wrap; gap: 10px 20px; }
-  .header-controls { width: 100%; }
-  .theme-toggle { margin-left: auto; }
+  .header-controls { width: 100%; justify-content: flex-end; }
   .main-nav { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; }
   .hero-art { right: -25px; opacity: .55; }
   .hero-copy { max-width: 75%; }
@@ -390,7 +389,7 @@ footer a { color: var(--saffron-dark); }
 @media (max-width: 600px) {
   .header-controls { gap: 6px; }
   .account-link, .profile-menu summary { min-height: 32px; padding: 6px 8px; font-size: 10px; }
-  .auth-welcome { font-size: 10px; }
+  .auth-welcome { font-size: 12px; }
   .profile-popover { position: fixed; top: 50%; right: 16px; left: 16px; width: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); transform: translateY(-50%); }
   .profile-layout { grid-template-columns: 1fr; }
   .profile-form-grid { grid-template-columns: 1fr; }
