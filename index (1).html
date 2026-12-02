@@ -23,6 +23,16 @@
       <button class="nav-link" type="button" data-view="about" data-i18n="about">About</button>
     </nav>
     <div class="header-controls">
+      <span id="authWelcome" class="auth-welcome" hidden></span>
+      <details id="profileMenu" class="profile-menu" hidden>
+        <summary id="profileSummary">My profile</summary>
+        <div class="profile-popover">
+          <div id="profileFields" class="profile-fields"></div>
+          <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+          <button id="signOutButton" class="quiet-button" type="button">Sign out</button>
+        </div>
+      </details>
+      <a id="authLink" class="account-link" href="auth.html">Sign in</a>
       <label class="language-control">
         <span class="sr-only" data-i18n="language">Language</span>
         <select id="languageSelect" aria-label="भाषा" data-i18n-aria="language">
@@ -55,16 +65,6 @@
       <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle color theme" data-i18n-aria="themeToggleAria" aria-pressed="false">
         <span id="themeIcon" aria-hidden="true">☾</span>
       </button>
-      <a id="authLink" class="account-link" href="auth.html">Sign in</a>
-      <span id="authWelcome" class="auth-welcome" hidden></span>
-      <details id="profileMenu" class="profile-menu" hidden>
-        <summary id="profileSummary">My profile</summary>
-        <div class="profile-popover">
-          <div id="profileFields" class="profile-fields"></div>
-          <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
-          <button id="signOutButton" class="quiet-button" type="button">Sign out</button>
-        </div>
-      </details>
     </div>
   </header>
 
