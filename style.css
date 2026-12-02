@@ -301,7 +301,7 @@ footer a { color: var(--saffron-dark); }
 .profile-fields p { margin: 0 0 7px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .profile-fields strong { color: var(--ink); }
 .profile-fields p:last-child { margin-bottom: 12px; }
-.auth-welcome { margin: 0; color: var(--saffron-dark); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.auth-welcome { margin: 0; color: var(--saffron-dark); font-size: 16px; font-weight: 700; white-space: nowrap; }
 .auth-status { margin: 8px 0; color: #984e3f; font-size: 11px; line-height: 1.5; }
 :root[data-theme="dark"] .account-link, :root[data-theme="dark"] .profile-menu summary { background: var(--paper); color: #e5b475; }
 :root[data-theme="dark"] .profile-popover { border-color: var(--gold); background: var(--paper); }
@@ -389,7 +389,7 @@ footer a { color: var(--saffron-dark); }
 @media (max-width: 600px) {
   .header-controls { gap: 6px; }
   .account-link, .profile-menu summary { min-height: 32px; padding: 6px 8px; font-size: 10px; }
-  .auth-welcome { font-size: 12px; }
+  .auth-welcome { font-size: 16px; }
   .profile-popover { position: fixed; top: 50%; right: 16px; left: 16px; width: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); transform: translateY(-50%); }
   .profile-layout { grid-template-columns: 1fr; }
   .profile-form-grid { grid-template-columns: 1fr; }
