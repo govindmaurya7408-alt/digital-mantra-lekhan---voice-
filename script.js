@@ -131,7 +131,7 @@ const localeAdditions = {
     documentTitle: "Digital Mantra Lekhan Notebook", metaDescription: "A peaceful digital notebook for writing mantras, one line at a time.",
     heroMantra: "Digital Mantra Lekhan", brandHomeAria: "Digital Mantra Lekhan home", mainNavigationAria: "Main navigation",
     otherLanguage: "Other (English interface)", pageTitlePlaceholder: "My mantra practice", chooseLanguageAria: "Choose your language",
-    customMantraPlaceholder: "Type or paste your chosen mantra here", progressAria: "Writing progress",
+    customMantraPlaceholder: "Write your chosen mantra here", progressAria: "Writing progress",
     progressText: "{done} of {total} lines completed", writingLinesAria: "Thirty mantra writing lines",
     mantraGayatri: "Gayatri Mantra", mantraMahamrityunjaya: "Mahamrityunjaya Mantra",
     mantraShiva: "Om Namah Shivaya", mantraHareKrishna: "Hare Krishna Mahamantra",
@@ -1595,6 +1595,20 @@ function makeLines() {
   }
   elements.lines.replaceChildren(fragment);
 }
+
+function blockWritingFieldPaste(event) {
+  const field = event.target;
+  if (!field || typeof field.matches !== "function"
+    || !field.matches("#customMantra, textarea[data-line]")) return;
+  if (event.type === "beforeinput"
+    && !(event.inputType || "").startsWith("insertFromPaste")) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  showToast(text("pasteBlocked"));
+}
+
+document.addEventListener("paste", blockWritingFieldPaste, true);
+document.addEventListener("beforeinput", blockWritingFieldPaste, true);
 
 function updateVoiceButton() {
   if (!elements.voiceToggle) return;

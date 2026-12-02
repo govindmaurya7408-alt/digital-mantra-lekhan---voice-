@@ -1790,6 +1790,20 @@ function restrictClipboard(field) {
   }, true);
 }
 
+function blockWritingFieldPaste(event) {
+  const field = event.target;
+  if (!field || typeof field.matches !== "function"
+    || !field.matches("#customMantra, textarea[data-line]")) return;
+  if (event.type === "beforeinput"
+    && !(event.inputType || "").startsWith("insertFromPaste")) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  showToast(text("pasteBlocked"));
+}
+
+document.addEventListener("paste", blockWritingFieldPaste, true);
+document.addEventListener("beforeinput", blockWritingFieldPaste, true);
+
 function updateVoiceButton() {
   if (!elements.voiceToggle) return;
   const isListening = Boolean(voiceRecognition);
