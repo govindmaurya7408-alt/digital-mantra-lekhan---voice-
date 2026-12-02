@@ -165,11 +165,25 @@
     </section>
 
     <section class="view saved-view hidden" id="savedView">
+      <section id="accountDashboard" class="account-dashboard" aria-label="Account dashboard" hidden>
+        <div class="dashboard-welcome">
+          <p class="eyebrow" data-i18n="yourPractice">YOUR PRACTICE</p>
+          <h1 id="dashboardGreeting">Your practice dashboard</h1>
+          <p id="dashboardAccountNote" data-i18n="dashboardAccountStorage">Your saved pages sync securely with your account.</p>
+        </div>
+        <div class="dashboard-stats">
+          <article class="dashboard-stat"><span data-i18n="dashboardTotalPages">Saved pages</span><strong id="dashboardPageCount">0</strong></article>
+          <article class="dashboard-stat"><span data-i18n="dashboardLines">Lines written</span><strong id="dashboardLineCount">0</strong></article>
+        </div>
+      </section>
       <div class="page-heading">
         <div><p class="eyebrow" data-i18n="yourPractice">YOUR PRACTICE</p><h1 data-i18n="savedHeading">My Saved Pages</h1></div>
         <button class="primary-button" type="button" data-action="start" data-i18n="newPage">Start a New Page</button>
       </div>
       <p class="section-intro" data-i18n="savedIntro">Return to a page, continue writing, or keep a record of your practice.</p>
+      <div class="saved-pages-tools">
+        <button id="importLocalPagesButton" class="quiet-button" type="button" data-action="import-local-pages" data-i18n="importPages" hidden>Import this browser's saved pages</button>
+      </div>
       <div id="savedPagesList" class="saved-pages-list"></div>
       <div id="savedEmpty" class="empty-state hidden"><span aria-hidden="true">❀</span><h2 data-i18n="emptyTitle">A fresh page awaits</h2><p data-i18n="emptyDescription">Your saved pages will appear here. Start writing to begin your collection.</p><button class="primary-button" type="button" data-action="start" data-i18n="startWriting">Start Writing</button></div>
       <p class="storage-notice" data-i18n="storageNotice">Your pages are saved only in this browser. Clearing site data may erase them.</p>
@@ -264,9 +278,9 @@
       <div class="page-heading"><div><p class="eyebrow" data-i18n="aboutEyebrow">A GENTLE DIGITAL PRACTICE</p><h1 data-i18n="aboutHeading">About this notebook</h1></div></div>
       <div class="about-card">
         <p data-i18n="aboutCopy">Digital Mantra Lekhan is a simple, quiet space to write a mantra one line at a time. Every writing page includes one reference mantra and exactly 30 numbered lines.</p>
-        <h2 data-i18n="privacyHeading">Your pages stay on this device</h2>
-        <p data-i18n="privacyCopy">Pages and progress are stored in this browser's local storage; they are not uploaded to a server. Voice recognition may be processed by your browser's speech service. Browser-only data may be lost if you clear site data or use a different browser or device.</p>
-        <p data-i18n="storageLimit">People using the same browser profile can see the same saved pages. Local storage is not password-protected.</p>
+        <h2 data-i18n="accountStorageHeading">Privacy and storage</h2>
+        <p id="accountStorageExplanation" data-i18n="accountStorageExplanation">Saved pages sync to your Supabase account when you are signed in; unfinished drafts stay in this browser. Voice recognition may be processed by your browser's speech service.</p>
+        <p id="accountStorageLimit" data-i18n="accountStorageLimit">Account pages are protected by Supabase row-level security. Existing browser-only pages are imported only when you choose to do so.</p>
         <h2 data-i18n="restrictionsHeading">A gentle reminder</h2>
         <p data-i18n="restrictionsCopy">Copy, paste, cut, drag-and-drop, and the context menu are restricted inside the writing fields as a deterrent. These browser-level restrictions cannot guarantee that content will not be copied from another tab or through developer tools, browser extensions, or external input methods. They do not block typing, keyboard navigation, or Indian-language input methods.</p>
         <p class="about-closing" data-i18n="aboutClosing">May your practice bring you a moment of calm.</p>

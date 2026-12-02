@@ -144,8 +144,24 @@ const localeAdditions = {
     aboutEyebrow: "A GENTLE DIGITAL PRACTICE", savedIntro: "Return to a page, continue writing, or keep a record of your practice.",
     emptyDescription: "Your saved pages will appear here. Start writing to begin your collection.",
     aboutCopy: "A simple, quiet space to write a mantra one line at a time. Every page has one reference mantra and exactly 30 numbered lines.",
-    privacyCopy: "Pages are stored only in this browser, not uploaded to a server. Voice recognition may be processed by your browser's speech service. Clearing site data or changing browser or device may erase them.",
-    storageLimit: "People using the same browser profile can see the same saved pages. Local storage is not password-protected.",
+    accountStorageExplanation: "Saved pages sync to your Supabase account when you are signed in; unfinished drafts stay in this browser. Voice recognition may be processed by your browser's speech service.",
+    accountStorageLimit: "Account pages are protected by Supabase row-level security. Existing browser-only pages are imported only when you choose to do so.",
+    accountStorageHeading: "Privacy and storage",
+    dashboardGreeting: "Welcome back, {name}. Your practice dashboard is ready.",
+    dashboardAccountStorage: "Your saved pages sync securely with your account.",
+    dashboardTotalPages: "Saved pages", dashboardLines: "Lines written",
+    importPages: "Import this browser's saved pages",
+    localPageLabel: "This browser",
+    importConfirm: "Import {count} saved browser pages into this account? They will then be available across devices.",
+    importSuccess: "Imported {count} pages to your account.",
+    cloudLoadError: "Your account records could not be loaded. Check the Supabase setup and try again.",
+    cloudSaveSuccess: "Your page has been saved to your account.",
+    cloudSaveError: "Could not sync this page to your account. It remains saved in this browser.",
+    cloudRenameError: "Could not update the page in your account. It remains saved in this browser.",
+    cloudDeleteError: "Could not delete the page from your account. Please try again.",
+    cloudImportError: "Could not import the browser pages. Please try again.",
+    storageAccountNotice: "Saved pages are backed up to your account. Unfinished drafts stay in this browser.",
+    storageLocalNotice: "Saved pages stay in this browser until you sign in and choose to import them.",
     privacyLink: "Privacy",
     voicePrivacyNote: "Voice recognition may be processed by your browser's speech service; check its permission notice.",
     restrictionsCopy: "Copy, paste, cut, drag-and-drop, and the context menu are deterred inside writing fields only. This cannot prevent copying from another tab, developer tools, extensions, or external input methods. Typing, keyboard navigation, and Indian-language input remain available.",
@@ -172,7 +188,24 @@ const localeAdditions = {
     aboutEyebrow: "एक सरल डिजिटल अभ्यास", savedIntro: "अपने पृष्ठ पर लौटें, लेखन जारी रखें या अपने अभ्यास का रिकॉर्ड रखें।",
     emptyDescription: "आपके सहेजे पृष्ठ यहाँ दिखेंगे। अपना संग्रह शुरू करने के लिए लिखना शुरू करें।",
     aboutCopy: "मंत्र को एक-एक पंक्ति में लिखने का सरल और शांत स्थान। हर पृष्ठ में एक संदर्भ मंत्र और ठीक 30 क्रमांकित पंक्तियाँ हैं।",
-    privacyCopy: "पृष्ठ केवल इसी ब्राउज़र में सहेजे जाते हैं, सर्वर पर नहीं। साइट डेटा साफ़ करने या ब्राउज़र/डिवाइस बदलने पर वे मिट सकते हैं।",
+    accountStorageExplanation: "लॉग इन रहने पर सहेजे पृष्ठ आपके Supabase खाते से सिंक होते हैं; अधूरे ड्राफ़्ट इसी ब्राउज़र में रहते हैं। आवाज़ की पहचान ब्राउज़र की सेवा से हो सकती है।",
+    accountStorageLimit: "खाते के पृष्ठ Supabase की सुरक्षा से सुरक्षित रहते हैं। पुराने ब्राउज़र पृष्ठ केवल आपकी अनुमति से आयात होते हैं।",
+    accountStorageHeading: "गोपनीयता और संग्रहण",
+    dashboardGreeting: "वापस स्वागत है, {name}। आपका अभ्यास डैशबोर्ड तैयार है।",
+    dashboardAccountStorage: "आपके सहेजे पृष्ठ सुरक्षित रूप से खाते से सिंक होते हैं।",
+    dashboardTotalPages: "सहेजे पृष्ठ", dashboardLines: "लिखी गई पंक्तियाँ",
+    importPages: "इस ब्राउज़र के पृष्ठ आयात करें",
+    localPageLabel: "यह ब्राउज़र",
+    importConfirm: "इस खाते में ब्राउज़र के {count} सहेजे पृष्ठ आयात करें? इसके बाद वे अन्य डिवाइसों पर भी उपलब्ध होंगे।",
+    importSuccess: "{count} पृष्ठ आपके खाते में आयात किए गए।",
+    cloudLoadError: "खाते के रिकॉर्ड लोड नहीं हो सके। Supabase सेटअप जाँचकर फिर कोशिश करें।",
+    cloudSaveSuccess: "आपका पृष्ठ खाते में सहेज दिया गया है।",
+    cloudSaveError: "पृष्ठ खाते से सिंक नहीं हो सका। यह इसी ब्राउज़र में सहेजा गया है।",
+    cloudRenameError: "खाते में पृष्ठ अपडेट नहीं हो सका। यह इसी ब्राउज़र में सहेजा गया है।",
+    cloudDeleteError: "खाते से पृष्ठ हटाया नहीं जा सका। फिर कोशिश करें।",
+    cloudImportError: "ब्राउज़र के पृष्ठ आयात नहीं हो सके। फिर कोशिश करें।",
+    storageAccountNotice: "सहेजे पृष्ठ खाते में सुरक्षित हैं। अधूरे ड्राफ़्ट इसी ब्राउज़र में रहते हैं।",
+    storageLocalNotice: "लॉग इन करके आयात चुनने तक सहेजे पृष्ठ इसी ब्राउज़र में रहेंगे।",
     privacyLink: "गोपनीयता",
     restrictionsCopy: "लेखन क्षेत्रों में कॉपी, पेस्ट, कट, ड्रैग-एंड-ड्रॉप और संदर्भ मेनू को केवल रोकथाम के लिए सीमित किया गया है। दूसरे टैब, डेवलपर टूल, एक्सटेंशन या बाहरी इनपुट से कॉपी रोकने की गारंटी नहीं है। टाइपिंग, कीबोर्ड नेविगेशन और भारतीय भाषा इनपुट चालू रहते हैं।",
     saving: "सहेजा जा रहा है…", lastSaved: "अंतिम बार सहेजा: {time}", saveSuccess: "आपका पृष्ठ इस ब्राउज़र में सहेज दिया गया है।",
@@ -1163,6 +1196,12 @@ const elements = {
   saveStatus: document.getElementById("saveStatus"),
   savedList: document.getElementById("savedPagesList"),
   savedEmpty: document.getElementById("savedEmpty"),
+  accountDashboard: document.getElementById("accountDashboard"),
+  dashboardGreeting: document.getElementById("dashboardGreeting"),
+  dashboardPageCount: document.getElementById("dashboardPageCount"),
+  dashboardLineCount: document.getElementById("dashboardLineCount"),
+  importLocalPages: document.getElementById("importLocalPagesButton"),
+  storageNotices: [...document.querySelectorAll(".storage-notice")],
   toast: document.getElementById("toast"),
   micIndicator: document.getElementById("micIndicator"),
   voiceToggle: document.getElementById("voiceToggle"),
@@ -1183,6 +1222,8 @@ let lastFocusedLineIndex = 0;
 const storageKeys = initializeStorageKeys();
 let pages = loadPages();
 let savedCustomMantras = loadCustomMantras();
+let cloudAccountId = null;
+let cloudLoadSequence = 0;
 
 function createBrowserId() {
   if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -1354,7 +1395,9 @@ function toggleTheme() {
 function storePages() {
   try {
     if (!storageKeys) throw new Error("Browser-specific storage is unavailable.");
-    const storedPages = pages.map(({ isSaved, isDirty, isDraftSaved, resumeLine, ...page }) => page);
+    const storedPages = pages
+      .filter(page => !page.isCloud)
+      .map(({ isSaved, isDirty, isDraftSaved, resumeLine, isCloud, ...page }) => page);
     localStorage.setItem(storageKeys.pages, JSON.stringify(storedPages));
     return true;
   } catch (error) {
@@ -1362,6 +1405,124 @@ function storePages() {
     showToast(text("storageError"));
     return false;
   }
+}
+
+function currentAccountUser() {
+  return window.MantraProfileState && window.MantraProfileState.user;
+}
+
+function renderAccountDashboard() {
+  const user = currentAccountUser();
+  elements.accountDashboard.hidden = !user;
+  const accountPages = pages.filter(page => page.isCloud);
+  const accountLines = accountPages.reduce((total, page) => (
+    total + page.lines.filter(line => String(line || "").trim()).length
+  ), 0);
+  const profile = window.MantraProfileState && window.MantraProfileState.profile;
+  const name = profile && profile.first_name
+    ? profile.first_name
+    : user && user.email || "";
+  elements.dashboardGreeting.textContent = text("dashboardGreeting", { name });
+  elements.dashboardPageCount.textContent = String(accountPages.length);
+  elements.dashboardLineCount.textContent = String(accountLines);
+  elements.importLocalPages.hidden = !user || !pages.some(page => !page.isCloud);
+  elements.storageNotices.forEach(node => {
+    node.textContent = text(user ? "storageAccountNotice" : "storageLocalNotice");
+  });
+}
+
+function accountPageRecord(userId, page) {
+  return {
+    user_id: userId,
+    id: page.id,
+    title: page.title,
+    page_number: page.pageNumber,
+    mantra_id: page.mantraId,
+    custom_mantra: page.customMantra || "",
+    language: page.language || "hi",
+    lines: page.lines,
+    created_at: page.createdAt,
+    updated_at: page.updatedAt
+  };
+}
+
+function pageFromAccountRecord(record) {
+  if (!record || typeof record.id !== "string" || !Array.isArray(record.lines) || record.lines.length !== TOTAL_LINES) {
+    throw new Error("A saved mantra page has invalid data.");
+  }
+  return {
+    id: record.id,
+    title: record.title,
+    pageNumber: record.page_number,
+    mantraId: record.mantra_id,
+    customMantra: record.custom_mantra || "",
+    language: record.language,
+    lines: record.lines.map(line => String(line || "")),
+    createdAt: record.created_at,
+    updatedAt: record.updated_at,
+    isSaved: true,
+    isDirty: false,
+    isCloud: true
+  };
+}
+
+async function getAccountClient() {
+  const remembered = localStorage.getItem("mantraLekhan.rememberSession.v1") !== "false";
+  return window.MantraAuthClient.getClient(remembered);
+}
+
+async function syncAccountPages(user) {
+  const sequence = ++cloudLoadSequence;
+  if (user && cloudAccountId && cloudAccountId !== user.id) {
+    pages = pages.filter(page => !page.isCloud);
+  }
+  cloudAccountId = user ? user.id : null;
+  if (!user) {
+    if (activePage && activePage.isCloud) {
+      activePageId = null;
+      activePage = null;
+      if (!elements.views.writer.classList.contains("hidden")) showView("home");
+    }
+    pages = loadPages();
+    renderSavedPages();
+    return;
+  }
+
+  renderAccountDashboard();
+  try {
+    const client = await getAccountClient();
+    const { data, error } = await client
+      .from("mantra_pages")
+      .select("id,title,page_number,mantra_id,custom_mantra,language,lines,created_at,updated_at")
+      .order("updated_at", { ascending: false });
+    if (error) throw error;
+    if (sequence !== cloudLoadSequence || cloudAccountId !== user.id) return;
+
+    const localPages = pages.filter(page => !page.isCloud);
+    const cloudPages = data.map(pageFromAccountRecord);
+    const cloudIds = new Set(cloudPages.map(page => page.id));
+    const pendingPages = localPages.filter(page => page.syncUserId === user.id);
+    const pendingIds = new Set(pendingPages.map(page => page.id));
+    pages = [...pendingPages, ...cloudPages.filter(page => !pendingIds.has(page.id)),
+      ...localPages.filter(page => page.syncUserId !== user.id && !cloudIds.has(page.id))]
+      .sort((left, right) => Date.parse(right.updatedAt || right.createdAt) - Date.parse(left.updatedAt || left.createdAt));
+    renderSavedPages();
+  } catch (error) {
+    if (sequence !== cloudLoadSequence || cloudAccountId !== user.id) return;
+    console.error("Could not load the user's saved mantra pages.", error);
+    renderSavedPages();
+    showToast(text("cloudLoadError"));
+  }
+}
+
+async function saveAccountPage(page, user) {
+  const client = await getAccountClient();
+  const { error } = await client
+    .from("mantra_pages")
+    .upsert(accountPageRecord(user.id, page), { onConflict: "user_id,id" });
+  if (error) throw error;
+  if (cloudAccountId !== user.id) throw new Error("The signed-in account changed before the page finished saving.");
+  page.isCloud = true;
 }
 
 function removeDraftStorage() {
@@ -1506,6 +1667,7 @@ function translateInterface() {
   document.getElementById("currentTime").setAttribute("aria-label", clockLabels[currentLanguage] || clockLabels.en);
   elements.language.value = currentLanguage;
   elements.homeLanguage.value = currentLanguage;
+  renderAccountDashboard();
   updateClock();
   updateProgress();
   updateVoiceButton();
@@ -1941,7 +2103,7 @@ function updateProgress() {
   elements.progressFill.style.width = `${(filled / TOTAL_LINES) * 100}%`;
 }
 
-function saveActivePage() {
+async function saveActivePage() {
   const page = getActivePage();
   if (!page) return;
   const title = elements.title.value.trim();
@@ -1963,8 +2125,6 @@ function saveActivePage() {
     return;
   }
   const previousPages = pages;
-  const previousSavedState = page.isSaved;
-  const previousUpdatedAt = page.updatedAt;
   page.updatedAt = new Date().toISOString();
   const existingIndex = pages.findIndex(item => item.id === page.id);
   if (existingIndex < 0) {
@@ -1972,20 +2132,36 @@ function saveActivePage() {
   } else {
     pages = pages.map((item, index) => index === existingIndex ? page : item);
   }
-  if (storePages()) {
-    const draftCleared = removeDraftStorage();
-    page.isSaved = true;
-    page.isDirty = false;
-    page.isDraftSaved = false;
-    updateSaveStatus(page);
-    if (draftCleared) showToast(text("saveSuccess"));
-  } else {
+  if (!storePages()) {
     pages = previousPages;
-    page.isSaved = previousSavedState;
     page.isDirty = true;
-    page.updatedAt = previousUpdatedAt;
     updateSaveStatus(page);
+    return;
   }
+
+  const draftCleared = removeDraftStorage();
+  page.isSaved = true;
+  page.isDirty = false;
+  page.isDraftSaved = false;
+  const user = currentAccountUser();
+  if (user) {
+    try {
+      await saveAccountPage(page, user);
+      delete page.syncUserId;
+      storePages();
+      showToast(text("cloudSaveSuccess"));
+    } catch (error) {
+      console.error("Could not save the mantra page to the user's account.", error);
+      page.isCloud = false;
+      page.syncUserId = user.id;
+      storePages();
+      showToast(text("cloudSaveError"));
+    }
+  } else if (draftCleared) {
+    showToast(text("saveSuccess"));
+  }
+  updateSaveStatus(page);
+  renderSavedPages();
 }
 
 function openPage(id) {
@@ -2011,6 +2187,7 @@ function openPage(id) {
 }
 
 function renderSavedPages() {
+  renderAccountDashboard();
   elements.savedList.replaceChildren();
   elements.savedEmpty.classList.toggle("hidden", pages.length > 0);
   elements.savedList.classList.toggle("hidden", pages.length === 0);
@@ -2022,7 +2199,8 @@ function renderSavedPages() {
     title.textContent = page.title || text("untitledPage");
     const meta = document.createElement("p");
     const completed = page.lines.filter(line => String(line).trim()).length;
-    meta.textContent = `${text("pageLabel")} ${page.pageNumber || pages.indexOf(page) + 1} · ${languageName(page.language || "hi")} · ${text("createdLabel")} ${formatDate(page.createdAt, page.language, true)} · ${text("updatedLabel")} ${formatDate(page.updatedAt, page.language, true)} · ${completed}/${TOTAL_LINES} ${text("linesLabel")}`;
+    const localLabel = currentAccountUser() && !page.isCloud ? ` · ${text("localPageLabel")}` : "";
+    meta.textContent = `${text("pageLabel")} ${page.pageNumber || pages.indexOf(page) + 1} · ${languageName(page.language || "hi")} · ${text("createdLabel")} ${formatDate(page.createdAt, page.language, true)} · ${text("updatedLabel")} ${formatDate(page.updatedAt, page.language, true)} · ${completed}/${TOTAL_LINES} ${text("linesLabel")}${localLabel}`;
     const mantraText = document.createElement("p");
     mantraText.className = "saved-mantra";
     const mantra = mantras[page.mantraId] || {};
@@ -2040,6 +2218,36 @@ function renderSavedPages() {
     card.append(details, actions);
     elements.savedList.append(card);
   });
+}
+
+async function importBrowserPages() {
+  const user = currentAccountUser();
+  const localPages = pages.filter(page => !page.isCloud);
+  if (!user || !localPages.length || !window.confirm(text("importConfirm", { count: localPages.length }))) return;
+  elements.importLocalPages.disabled = true;
+  try {
+    const client = await getAccountClient();
+    const { error } = await client
+      .from("mantra_pages")
+      .upsert(localPages.map(page => accountPageRecord(user.id, page)), { onConflict: "user_id,id" });
+    if (error) throw error;
+    const activeUser = currentAccountUser();
+    if (cloudAccountId !== user.id || !activeUser || activeUser.id !== user.id) {
+      throw new Error("The signed-in account changed before the pages finished importing.");
+    }
+    localPages.forEach(page => {
+      page.isCloud = true;
+      delete page.syncUserId;
+    });
+    storePages();
+    renderSavedPages();
+    showToast(text("importSuccess", { count: localPages.length }));
+  } catch (error) {
+    console.error("Could not import browser-saved mantra pages.", error);
+    showToast(text("cloudImportError"));
+  } finally {
+    elements.importLocalPages.disabled = false;
+  }
 }
 
 function makeSavedButton(label, action, id, extraClass = "") {
@@ -2064,7 +2272,7 @@ function clearPage() {
   showToast(text("pageCleared"));
 }
 
-function handleSavedAction(event) {
+async function handleSavedAction(event) {
   const button = event.target.closest("[data-page-action]");
   if (!button) return;
   const page = pages.find(item => item.id === button.dataset.pageId);
@@ -2082,31 +2290,82 @@ function handleSavedAction(event) {
       showToast(text("emptyTitleError"));
       return;
     }
+    const previousTitle = page.title;
+    const previousUpdatedAt = page.updatedAt;
     page.title = nextTitle.trim().slice(0, 80);
     page.updatedAt = new Date().toISOString();
-    if (storePages()) {
-      if (activePage && activePage.id === page.id) {
-        activePage.title = page.title;
-        activePage.updatedAt = page.updatedAt;
-        updateSaveStatus(activePage);
+    if (page.isCloud) {
+      try {
+        const user = currentAccountUser();
+        if (!user || cloudAccountId !== user.id) throw new Error("The signed-in account changed.");
+        await saveAccountPage(page, user);
+        storePages();
+      } catch (error) {
+        console.error("Could not rename the saved mantra page in the user's account.", error);
+        page.isCloud = false;
+        page.syncUserId = currentAccountUser() && currentAccountUser().id;
+        if (!storePages()) {
+          page.title = previousTitle;
+          page.updatedAt = previousUpdatedAt;
+          page.isCloud = true;
+          delete page.syncUserId;
+          renderSavedPages();
+          return;
+        }
+        showToast(text("cloudRenameError"));
       }
-      renderSavedPages();
+    } else {
+      if (!storePages()) {
+        page.title = previousTitle;
+        page.updatedAt = previousUpdatedAt;
+        renderSavedPages();
+        return;
+      }
     }
+    if (activePage && activePage.id === page.id) {
+      activePage.title = page.title;
+      activePage.updatedAt = page.updatedAt;
+      updateSaveStatus(activePage);
+    }
+    renderSavedPages();
   }
   if (button.dataset.pageAction === "delete") {
     if (!window.confirm(text("deleteConfirm", { title: page.title }))) return;
+    if (page.isCloud) {
+      try {
+        const user = currentAccountUser();
+        if (!user || cloudAccountId !== user.id) throw new Error("The signed-in account changed.");
+        const client = await getAccountClient();
+        const { error } = await client
+          .from("mantra_pages")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("id", page.id)
+          .select("id")
+          .single();
+        if (error) throw error;
+      } catch (error) {
+        console.error("Could not delete the saved mantra page from the user's account.", error);
+        showToast(text("cloudDeleteError"));
+        return;
+      }
+    }
+    const previousPages = pages;
     pages = pages.filter(item => item.id !== page.id);
     const activeDraft = activePageId === page.id && activePage && activePage.isDirty;
-    if (storePages()) {
-      if (activePageId === page.id && activeDraft) {
-        activePage.isSaved = false;
-      } else if (activePageId === page.id) {
-        activePageId = null;
-        activePage = null;
-      }
+    if (!storePages() && !page.isCloud) {
+      pages = previousPages;
       renderSavedPages();
-      showToast(text("deleted"));
+      return;
     }
+    if (activePageId === page.id && activeDraft) {
+      activePage.isSaved = false;
+    } else if (activePageId === page.id) {
+      activePageId = null;
+      activePage = null;
+    }
+    renderSavedPages();
+    showToast(text("deleted"));
   }
 }
 
@@ -2128,6 +2387,7 @@ document.addEventListener("click", event => {
       window.MantraAuthClient.withSignedInUser(startNewPage, { type: "start" });
       break;
     case "save": saveActivePage(); break;
+    case "import-local-pages": importBrowserPages(); break;
     case "clear": clearPage(); break;
     case "save-custom-mantra": saveCustomMantra(); break;
     case "voice": toggleVoiceTyping(); break;
@@ -2158,12 +2418,21 @@ elements.custom.addEventListener("input", () => {
 });
 restrictClipboard(elements.custom);
 elements.savedList.addEventListener("click", handleSavedAction);
+window.addEventListener("mantra:profile-session", event => {
+  const user = event.detail && event.detail.user;
+  syncAccountPages(user).catch(error => {
+    console.error("Could not synchronize the user's saved mantra pages.", error);
+    showToast(text("cloudLoadError"));
+  });
+});
+window.addEventListener("mantra:profile-updated", renderAccountDashboard);
 
 initializeLanguageOptions();
 renderCustomMantraOptions();
 applyTheme(currentTheme);
 translateInterface();
 makeLines();
+renderSavedPages();
 if (new URLSearchParams(window.location.search).get("continue") === "write") {
   window.MantraAuthClient.withSignedInUser(() => {
     const pendingAction = window.MantraAuthClient.consumePendingWrite();
@@ -2176,7 +2445,10 @@ if (new URLSearchParams(window.location.search).get("continue") === "write") {
       startNewPage();
     }
   });
+} else if (new URLSearchParams(window.location.search).get("view") === "dashboard") {
+  showView("saved");
 }
+syncAccountPages(currentAccountUser());
 window.setInterval(updateClock, 1000);
 window.addEventListener("beforeunload", event => {
   const page = getActivePage();

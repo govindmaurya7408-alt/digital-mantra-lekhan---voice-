@@ -21,6 +21,7 @@
   const query = new URLSearchParams(window.location.search);
   const initialView = query.get("mode") === "signup" ? "signup" : "login";
   const continueWriting = query.get("reason") === "required" || window.MantraAuthClient.hasPendingWrite();
+  const signedInRedirect = continueWriting ? "index.html?continue=write" : "index.html?view=dashboard";
 
   try {
     const savedLanguage = window.localStorage.getItem(languageKey);
@@ -195,7 +196,7 @@
             gender: details.gender,
             date_of_birth: details.dateOfBirth
           },
-          emailRedirectTo: new URL(continueWriting ? "index.html?continue=write" : "index.html", window.location.href).toString()
+          emailRedirectTo: new URL(signedInRedirect, window.location.href).toString()
         }
       });
       if (error) {
@@ -208,7 +209,7 @@
         throw new Error(text("duplicateAccount"));
       }
       if (data.session) {
-        window.location.assign(continueWriting ? "index.html?continue=write" : "index.html");
+        window.location.assign(signedInRedirect);
         return;
       }
       setFeedback(text("signupSuccess"), "success");
@@ -251,7 +252,7 @@
         }
         throw new Error(error.message);
       }
-      window.location.assign(continueWriting ? "index.html?continue=write" : "index.html");
+      window.location.assign(signedInRedirect);
     } catch (error) {
       setFeedback(`${text("requestFailed")}${error.message}`);
     } finally {
@@ -305,7 +306,7 @@
       const { error } = await client.auth.updateUser({ password });
       if (error) throw error;
       setFeedback(text("resetSuccess"), "success");
-      window.setTimeout(() => window.location.assign(continueWriting ? "index.html?continue=write" : "index.html"), 900);
+      window.setTimeout(() => window.location.assign(signedInRedirect), 900);
     } catch (error) {
       setFeedback(`${text("requestFailed")}${error.message}`);
     } finally {

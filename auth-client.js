@@ -9,14 +9,34 @@
   async function getConfig() {
     if (!configPromise) {
       configPromise = fetch("/api/auth-config", { cache: "no-store" }).then(async response => {
-        const config = await response.json();
-        if (!response.ok) {
-          throw new Error(config.error || "Authentication configuration could not be loaded.");
+        const contentType = response.headers.get("content-type") || "";
+        if (response.status === 404) {
+          throw new Error(
+            "The /api/auth-config endpoint returned HTTP 404. Deploy api/auth-config.js as a Vercel Function and check that the Vercel project root is the repository root."
+          );
         }
-        if (!config.url || !config.anonKey) {
+        if (!contentType.toLowerCase().includes("application/json")) {
+          throw new Error(
+            `The /api/auth-config endpoint returned HTTP ${response.status} with a non-JSON response. Check the Vercel Function route.`
+          );
+        }
+        let config;
+        try {
+          config = await response.json();
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
+          throw new Error(`The /api/auth-config endpoint returned invalid JSON (HTTP ${response.status}).`);
+        }
+        if (!response.ok) {
+          throw new Error(config && config.error || "Authentication configuration could not be loaded.");
+        }
+        if (!config || !config.url || !config.anonKey) {
           throw new Error("Supabase URL and anon key are required.");
         }
         return config;
+      }).catch(error => {
+        configPromise = null;
+        throw error;
       });
     }
     return configPromise;

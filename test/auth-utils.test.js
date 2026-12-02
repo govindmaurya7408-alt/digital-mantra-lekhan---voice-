@@ -3,6 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const vm = require("node:vm");
 const { calculateAge, normalizeMobile, validateSignup } = require("../auth-utils.js");
 const { isPublicSupabaseKey } = require("../auth-config-utils.js");
 const profileTranslations = require("../profile-i18n.js");
@@ -81,5 +82,65 @@ test("authentication page only references available localized strings", () => {
     for (const key of keys) {
       assert.ok(availableKeys.has(key), `${language} is missing the ${key} translation`);
     }
+  }
+});
+
+test("saved mantra records are validated and isolated with row-level security", () => {
+  const schema = fs.readFileSync(require.resolve("../supabase/schema.sql"), "utf8");
+
+  assert.match(schema, /create table if not exists public\.mantra_pages/i);
+  assert.match(schema, /jsonb_array_length\(lines\) = 30/i);
+  assert.match(schema, /alter table public\.mantra_pages enable row level security/i);
+  for (const operation of ["select", "insert", "update", "delete"]) {
+    assert.match(schema, new RegExp(`on public\\.mantra_pages for ${operation}`, "i"));
+  }
+  assert.match(schema, /auth\.uid\(\)\) = user_id/i);
+});
+
+test("auth client requests the Vercel config route and explains an HTML 404", async () => {
+  let request;
+  const response = {
+    status: 404,
+    ok: false,
+    headers: { get: () => "text/html; charset=utf-8" },
+    json: () => { throw new SyntaxError("Unexpected token '<'"); }
+  };
+  const context = {
+    window: { supabase: { createClient: () => ({}) } },
+    fetch: async (url, options) => {
+      request = { url, options };
+      return response;
+    }
+  };
+
+  vm.runInNewContext(fs.readFileSync(require.resolve("../auth-client.js"), "utf8"), context);
+  await assert.rejects(context.window.MantraAuthClient.getClient(true), /\/api\/auth-config endpoint returned HTTP 404/);
+  assert.equal(request.url, "/api/auth-config");
+  assert.equal(request.options.cache, "no-store");
+});
+
+test("Vercel auth-config route returns JSON 503 when Supabase environment is absent", () => {
+  const handler = require("../api/auth-config.js");
+  const previousUrl = process.env.SUPABASE_URL;
+  const previousKey = process.env.SUPABASE_ANON_KEY;
+  const result = { headers: {}, statusCode: null, body: null };
+  const response = {
+    setHeader(name, value) { result.headers[name] = value; },
+    status(code) { result.statusCode = code; return this; },
+    json(body) { result.body = body; return this; }
+  };
+
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_ANON_KEY;
+  try {
+    handler({ method: "GET" }, response);
+    assert.equal(result.statusCode, 503);
+    assert.equal(result.headers["Cache-Control"], "no-store");
+    assert.match(result.body.error, /valid Supabase URL and public anon key/);
+  } finally {
+    if (previousUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = previousUrl;
+    if (previousKey === undefined) delete process.env.SUPABASE_ANON_KEY;
+    else process.env.SUPABASE_ANON_KEY = previousKey;
   }
 });
