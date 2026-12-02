@@ -2164,7 +2164,6 @@ renderCustomMantraOptions();
 applyTheme(currentTheme);
 translateInterface();
 makeLines();
-const draft = loadDraft();
 if (new URLSearchParams(window.location.search).get("continue") === "write") {
   window.MantraAuthClient.withSignedInUser(() => {
     const pendingAction = window.MantraAuthClient.consumePendingWrite();
@@ -2177,20 +2176,6 @@ if (new URLSearchParams(window.location.search).get("continue") === "write") {
       startNewPage();
     }
   });
-} else if (draft || pages.length) {
-  window.MantraAuthClient.withSignedInUser(() => {
-    if (draft) {
-      resumeDraftPage(draft);
-      return;
-    }
-    const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
-    activePageId = mostRecent.id;
-    currentLanguage = languages[mostRecent.language] ? mostRecent.language : currentLanguage;
-    elements.language.value = currentLanguage;
-    activePage = { ...mostRecent, lines: [...mostRecent.lines], isSaved: true, isDirty: false };
-    renderPage(activePage);
-    showView("writer");
-  }, { type: "resume" });
 }
 window.setInterval(updateClock, 1000);
 window.addEventListener("beforeunload", event => {
