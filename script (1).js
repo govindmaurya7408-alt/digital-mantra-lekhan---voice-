@@ -1419,9 +1419,10 @@ function renderAccountDashboard() {
     total + page.lines.filter(line => String(line || "").trim()).length
   ), 0);
   const profile = window.MantraProfileState && window.MantraProfileState.profile;
+  const metadata = user && user.user_metadata;
   const name = profile && profile.first_name
-    ? profile.first_name
-    : user && user.email || "";
+    || metadata && (metadata.first_name || metadata.name)
+    || "there";
   elements.dashboardGreeting.textContent = text("dashboardGreeting", { name });
   elements.dashboardPageCount.textContent = String(accountPages.length);
   elements.dashboardLineCount.textContent = String(accountLines);
@@ -2420,6 +2421,7 @@ restrictClipboard(elements.custom);
 elements.savedList.addEventListener("click", handleSavedAction);
 window.addEventListener("mantra:profile-session", event => {
   const user = event.detail && event.detail.user;
+  renderAccountDashboard();
   syncAccountPages(user).catch(error => {
     console.error("Could not synchronize the user's saved mantra pages.", error);
     showToast(text("cloudLoadError"));
