@@ -1790,19 +1790,42 @@ function restrictClipboard(field) {
   }, true);
 }
 
+const lastWritingValues = new WeakMap();
+
+function isWritingField(field) {
+  return Boolean(field && typeof field.matches === "function"
+    && field.matches("#customMantra, textarea[data-line]"));
+}
+
 function blockWritingFieldPaste(event) {
   const field = event.target;
-  if (!field || typeof field.matches !== "function"
-    || !field.matches("#customMantra, textarea[data-line]")) return;
-  if (event.type === "beforeinput"
-    && !(event.inputType || "").startsWith("insertFromPaste")) return;
+  if (!isWritingField(field)) return;
+  if (event.type === "beforeinput") {
+    lastWritingValues.set(field, field.value);
+    if (!(event.inputType || "").startsWith("insertFromPaste")) return;
+  }
   event.preventDefault();
   event.stopImmediatePropagation();
   showToast(text("pasteBlocked"));
 }
 
+document.addEventListener("focusin", event => {
+  if (isWritingField(event.target)) lastWritingValues.set(event.target, event.target.value);
+}, true);
 document.addEventListener("paste", blockWritingFieldPaste, true);
 document.addEventListener("beforeinput", blockWritingFieldPaste, true);
+document.addEventListener("input", event => {
+  const field = event.target;
+  if (!isWritingField(field)) return;
+  const inputType = event.inputType || "";
+  if (inputType.startsWith("insertFromPaste") || inputType.startsWith("insertFromDrop")) {
+    event.stopImmediatePropagation();
+    field.value = lastWritingValues.get(field) || "";
+    showToast(text("pasteBlocked"));
+    return;
+  }
+  lastWritingValues.set(field, field.value);
+}, true);
 
 function updateVoiceButton() {
   if (!elements.voiceToggle) return;
