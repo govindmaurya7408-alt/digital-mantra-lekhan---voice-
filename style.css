@@ -159,6 +159,8 @@ footer a { color: var(--saffron-dark); }
 
 @media (max-width: 850px) {
   .site-header { flex-wrap: wrap; gap: 10px 20px; }
+  .header-controls { width: 100%; }
+  .theme-toggle { margin-left: auto; }
   .main-nav { order: 3; width: 100%; justify-content: flex-start; overflow-x: auto; }
   .hero-art { right: -25px; opacity: .55; }
   .hero-copy { max-width: 75%; }
