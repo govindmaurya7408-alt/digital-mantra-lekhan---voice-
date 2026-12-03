@@ -143,7 +143,7 @@ const localeAdditions = {
     voicePrivacyNote: "Voice recognition may be processed by your browser's speech service; check its permission notice.",
     restrictionsCopy: "Copy, paste, cut, drag-and-drop, and the context menu are deterred inside writing fields only. This cannot prevent copying from another tab, developer tools, extensions, or external input methods. Typing, keyboard navigation, and Indian-language input remain available.",
     saving: "Saving…", lastSaved: "Last saved {time}", saveSuccess: "Your page has been saved in this browser.",
-    pasteBlocked: "Please write the mantra manually with devotion.", titleRequired: "Please enter a title for this page.",
+    pasteBlocked: "Paste is disabled. Please write the mantra yourself.", titleRequired: "Please enter a title for this page.",
     clearConfirm: "Clear all 30 writing lines on this page? This cannot be undone.", pageCleared: "This page has been cleared.",
     pageNotFound: "That saved page could not be found.", renamePrompt: "Enter a new title for this page:",
     emptyTitleError: "A page title cannot be empty.", deleteConfirm: "Delete “{title}”? This cannot be undone.",
@@ -168,7 +168,7 @@ const localeAdditions = {
     privacyCopy: "पृष्ठ केवल इसी ब्राउज़र में सहेजे जाते हैं, सर्वर पर नहीं। साइट डेटा साफ़ करने या ब्राउज़र/डिवाइस बदलने पर वे मिट सकते हैं।",
     restrictionsCopy: "लेखन क्षेत्रों में कॉपी, पेस्ट, कट, ड्रैग-एंड-ड्रॉप और संदर्भ मेनू को केवल रोकथाम के लिए सीमित किया गया है। दूसरे टैब, डेवलपर टूल, एक्सटेंशन या बाहरी इनपुट से कॉपी रोकने की गारंटी नहीं है। टाइपिंग, कीबोर्ड नेविगेशन और भारतीय भाषा इनपुट चालू रहते हैं।",
     saving: "सहेजा जा रहा है…", lastSaved: "अंतिम बार सहेजा: {time}", saveSuccess: "आपका पृष्ठ इस ब्राउज़र में सहेज दिया गया है।",
-    pasteBlocked: "कृपया श्रद्धा से मंत्र स्वयं लिखें।", titleRequired: "कृपया इस पृष्ठ का शीर्षक लिखें।",
+    pasteBlocked: "पेस्ट करना बंद है। कृपया मंत्र स्वयं लिखें।", titleRequired: "कृपया इस पृष्ठ का शीर्षक लिखें।",
     clearConfirm: "इस पृष्ठ की सभी 30 पंक्तियाँ साफ़ करें? यह वापस नहीं किया जा सकता।", pageCleared: "यह पृष्ठ साफ़ कर दिया गया है।",
     pageNotFound: "यह सहेजा हुआ पृष्ठ नहीं मिला।", renamePrompt: "इस पृष्ठ का नया शीर्षक लिखें:",
     emptyTitleError: "पृष्ठ का शीर्षक खाली नहीं हो सकता।", deleteConfirm: "“{title}” हटाएँ? यह वापस नहीं किया जा सकता।",
@@ -1629,8 +1629,24 @@ function blockWritingFieldClipboard(event) {
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (event.type === "paste") showToast(text("pasteBlocked"));
+  if (event.type === "paste") {
+    lastCopiedText = "";
+    showToast(text("pasteBlocked"));
+  }
 }
+
+let lastCopiedText = "";
+
+document.addEventListener("copy", event => {
+  if (isWritingField(event.target)) return;
+  const selection = window.getSelection();
+  const copiedText = selection ? selection.toString() : "";
+  if (copiedText) lastCopiedText = copiedText;
+}, true);
+
+document.addEventListener("compositionstart", event => {
+  if (isWritingField(event.target)) lastCopiedText = "";
+}, true);
 
 document.addEventListener("focusin", event => {
   if (isWritingField(event.target)) lastWritingValues.set(event.target, event.target.value);
@@ -1646,11 +1662,40 @@ document.addEventListener("input", event => {
   if (isClipboardInsertion(inputType)) {
     event.stopImmediatePropagation();
     field.value = lastWritingValues.get(field) || "";
+    lastCopiedText = "";
     showToast(text("pasteBlocked"));
     return;
   }
+  const previousValue = lastWritingValues.get(field) || "";
+  if (lastCopiedText && normalizeClipboardText(getInsertedText(previousValue, field.value))
+      === normalizeClipboardText(lastCopiedText)) {
+    event.stopImmediatePropagation();
+    field.value = previousValue;
+    lastCopiedText = "";
+    showToast(text("pasteBlocked"));
+    return;
+  }
+  lastCopiedText = "";
   lastWritingValues.set(field, field.value);
 }, true);
+
+function getInsertedText(previousValue, nextValue) {
+  let start = 0;
+  while (start < previousValue.length && start < nextValue.length
+      && previousValue[start] === nextValue[start]) start += 1;
+  let previousEnd = previousValue.length;
+  let nextEnd = nextValue.length;
+  while (previousEnd > start && nextEnd > start
+      && previousValue[previousEnd - 1] === nextValue[nextEnd - 1]) {
+    previousEnd -= 1;
+    nextEnd -= 1;
+  }
+  return nextValue.slice(start, nextEnd);
+}
+
+function normalizeClipboardText(value) {
+  return value.replace(/\s+/g, " ").trim();
+}
 
 function updateVoiceButton() {
   if (!elements.voiceToggle) return;
