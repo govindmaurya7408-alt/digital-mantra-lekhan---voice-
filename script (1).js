@@ -1744,6 +1744,8 @@ function makeLines() {
     textarea.setAttribute("dir", "auto");
     textarea.autocomplete = "off";
     textarea.spellcheck = false;
+    textarea.setAttribute("autocapitalize", "off");
+    textarea.setAttribute("autocorrect", "off");
     textarea.addEventListener("focus", () => {
       lastFocusedLineIndex = i;
       const page = getActivePage();
@@ -1779,17 +1781,22 @@ function restrictClipboard(field) {
   for (const eventName of ["paste", "copy", "cut", "drop", "contextmenu"]) {
     field.addEventListener(eventName, event => {
       event.preventDefault();
+      event.stopImmediatePropagation();
       if (eventName === "paste") showToast(text("pasteBlocked"));
     }, true);
   }
   field.addEventListener("beforeinput", event => {
     const inputType = event.inputType || "";
-    if (inputType.startsWith("insertFromPaste") || inputType.startsWith("insertFromDrop")) {
+    if (isClipboardInsertion(inputType)) {
       event.preventDefault();
+      event.stopImmediatePropagation();
       showToast(text("pasteBlocked"));
     }
   }, true);
-  field.addEventListener("dragover", event => event.preventDefault(), true);
+  field.addEventListener("dragover", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
   field.addEventListener("keydown", event => {
     const key = event.key.toLowerCase();
     const clipboardShortcut = ((event.ctrlKey || event.metaKey) && ["c", "v", "x"].includes(key))
@@ -1806,28 +1813,35 @@ function isWritingField(field) {
     && field.matches("#customMantra, textarea[data-line]"));
 }
 
-function blockWritingFieldPaste(event) {
+function isClipboardInsertion(inputType = "") {
+  return ["insertFromPaste", "insertFromDrop", "insertFromYank", "insertReplacementText"]
+    .some(prefix => inputType.startsWith(prefix));
+}
+
+function blockWritingFieldClipboard(event) {
   const field = event.target;
   if (!isWritingField(field)) return;
   if (event.type === "beforeinput") {
     lastWritingValues.set(field, field.value);
-    if (!(event.inputType || "").startsWith("insertFromPaste")) return;
+    if (!isClipboardInsertion(event.inputType)) return;
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  showToast(text("pasteBlocked"));
+  if (event.type === "paste") showToast(text("pasteBlocked"));
 }
 
 document.addEventListener("focusin", event => {
   if (isWritingField(event.target)) lastWritingValues.set(event.target, event.target.value);
 }, true);
-document.addEventListener("paste", blockWritingFieldPaste, true);
-document.addEventListener("beforeinput", blockWritingFieldPaste, true);
+for (const eventName of ["paste", "copy", "cut", "drop", "contextmenu"]) {
+  document.addEventListener(eventName, blockWritingFieldClipboard, true);
+}
+document.addEventListener("beforeinput", blockWritingFieldClipboard, true);
 document.addEventListener("input", event => {
   const field = event.target;
   if (!isWritingField(field)) return;
   const inputType = event.inputType || "";
-  if (inputType.startsWith("insertFromPaste") || inputType.startsWith("insertFromDrop")) {
+  if (isClipboardInsertion(inputType)) {
     event.stopImmediatePropagation();
     field.value = lastWritingValues.get(field) || "";
     showToast(text("pasteBlocked"));
