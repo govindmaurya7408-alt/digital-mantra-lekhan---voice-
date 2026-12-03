@@ -1136,7 +1136,6 @@ const elements = {
   language: document.getElementById("languageSelect"),
   themeToggle: document.getElementById("themeToggle"),
   themeIcon: document.getElementById("themeIcon"),
-  homeLanguage: document.getElementById("homeLanguageSelect"),
   lines: document.getElementById("writingLines"),
   title: document.getElementById("pageTitle"),
   mantra: document.getElementById("mantraSelect"),
@@ -1489,7 +1488,6 @@ function translateInterface() {
   document.title = dictionary.documentTitle || translations.en.documentTitle;
   document.getElementById("currentTime").setAttribute("aria-label", clockLabels[currentLanguage] || clockLabels.en);
   elements.language.value = currentLanguage;
-  elements.homeLanguage.value = currentLanguage;
   updateClock();
   updateProgress();
   updateVoiceButton();
@@ -2066,11 +2064,6 @@ function handleSavedAction(event) {
   }
 }
 
-function initializeLanguageOptions() {
-  elements.homeLanguage.innerHTML = elements.language.innerHTML;
-  elements.homeLanguage.value = currentLanguage;
-}
-
 document.addEventListener("click", event => {
   const nav = event.target.closest("[data-view]");
   if (nav) {
@@ -2091,7 +2084,6 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
-elements.homeLanguage.addEventListener("change", event => setLanguage(event.target.value));
 elements.themeToggle.addEventListener("click", toggleTheme);
 elements.title.addEventListener("input", () => {
   elements.title.setCustomValidity("");
@@ -2114,7 +2106,6 @@ elements.custom.addEventListener("input", () => {
 });
 elements.savedList.addEventListener("click", handleSavedAction);
 
-initializeLanguageOptions();
 renderCustomMantraOptions();
 applyTheme(currentTheme);
 translateInterface();

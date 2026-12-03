@@ -66,6 +66,14 @@ test("profile menu label is connected to profile translations", () => {
   }
 });
 
+test("home page keeps only the header language selector", () => {
+  for (const file of ["index.html", "index (1).html"]) {
+    const html = fs.readFileSync(require.resolve(`../${file}`), "utf8");
+    assert.match(html, /id="languageSelect"/);
+    assert.doesNotMatch(html, /homeLanguageSelect/);
+  }
+});
+
 test("authentication translations cover every named site language", () => {
   const expectedLanguages = Object.keys(profileTranslations).sort();
   const expectedKeys = Object.keys(authTranslations.en).sort();
