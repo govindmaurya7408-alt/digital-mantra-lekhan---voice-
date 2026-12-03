@@ -387,27 +387,134 @@
 
   const thoughts = thoughtGroups.reduce((all, group) => all.concat(group), []);
 
-  function getThoughtForDate(date) {
+  const sectionTranslations = Object.freeze({
+    hi: { heading: "आज का आध्यात्मिक विचार", subtitle: "नई प्रेरणा हर दिन" },
+    en: { heading: "Today's Spiritual Thought", subtitle: "A new inspiration every day" },
+    sa: { heading: "अद्यतनम् आध्यात्मिकचिन्तनम्", subtitle: "प्रतिदिनं नूतना प्रेरणा" },
+    bn: { heading: "আজকের আধ্যাত্মিক ভাবনা", subtitle: "প্রতিদিন নতুন প্রেরণা" },
+    as: { heading: "আজিৰ আধ্যাত্মিক চিন্তা", subtitle: "প্ৰতিদিনে নতুন প্ৰেৰণা" },
+    gu: { heading: "આજનો આધ્યાત્મિક વિચાર", subtitle: "દરરોજ નવી પ્રેરણા" },
+    mr: { heading: "आजचा आध्यात्मिक विचार", subtitle: "दररोज नवी प्रेरणा" },
+    pa: { heading: "ਅੱਜ ਦਾ ਅਧਿਆਤਮਿਕ ਵਿਚਾਰ", subtitle: "ਹਰ ਦਿਨ ਨਵੀਂ ਪ੍ਰੇਰਣਾ" },
+    or: { heading: "ଆଜିର ଆଧ୍ୟାତ୍ମିକ ଚିନ୍ତା", subtitle: "ପ୍ରତିଦିନ ନୂଆ ପ୍ରେରଣା" },
+    ta: { heading: "இன்றைய ஆன்மிகச் சிந்தனை", subtitle: "ஒவ்வொரு நாளும் புதிய ஊக்கம்" },
+    te: { heading: "నేటి ఆధ్యాత్మిక ఆలోచన", subtitle: "ప్రతిరోజూ కొత్త ప్రేరణ" },
+    kn: { heading: "ಇಂದಿನ ಆಧ್ಯಾತ್ಮಿಕ ಚಿಂತನೆ", subtitle: "ಪ್ರತಿದಿನ ಹೊಸ ಪ್ರೇರಣೆ" },
+    ml: { heading: "ഇന്നത്തെ ആത്മീയ ചിന്ത", subtitle: "ഓരോ ദിവസവും പുതിയ പ്രചോദനം" },
+    ur: { heading: "آج کا روحانی خیال", subtitle: "ہر دن نئی ترغیب" },
+    ks: { heading: "آجُک روحانی خیال", subtitle: "روزانہ نوۍ ترغیب" },
+    kok: { heading: "आयजाचो आध्यात्मिक विचार", subtitle: "दर दिसा नवी प्रेरणा" },
+    sd: { heading: "اڄ جو روحاني خيال", subtitle: "هر روز نئون اتساهه" },
+    doi: { heading: "अज्जै दा आध्यात्मिक विचार", subtitle: "हर रोज़ नमी प्रेरणा" },
+    mai: { heading: "आइक आध्यात्मिक विचार", subtitle: "नित्य नव प्रेरणा" },
+    mni: { heading: "ꯉꯁꯤꯒꯤ ꯑꯣꯏꯕ ꯑꯊꯧꯕꯥ ꯋꯥꯍꯩ", subtitle: "ꯆꯩꯆꯩꯗ ꯑꯅꯧꯕ ꯄꯥꯉ꯭ꯒꯜ" },
+    brx: { heading: "दिनैनि आध्यात्मिक सोंनाय", subtitle: "सानफ्रोमबो गोदान प्रेरणा" },
+    sat: { heading: "ᱛᱮᱦᱮᱧ ᱟᱹᱛᱢᱤᱠ ᱵᱤᱪᱟᱹᱨ", subtitle: "ᱢᱤᱫ ᱢᱤᱫ ᱫᱤᱱ ᱱᱟᱶᱟ ᱯᱨᱮᱨᱚᱱᱟ" },
+    ne: { heading: "आजको आध्यात्मिक विचार", subtitle: "हरेक दिन नयाँ प्रेरणा" },
+    other: { heading: "Today's Spiritual Thought", subtitle: "A new inspiration every day" }
+  });
+  const thoughtsByLanguage = Object.freeze({ hi: thoughts });
+  const thoughtTranslationsByLanguage = Object.freeze({
+    hi: Object.freeze({}),
+    en: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "Pause your other worries while writing the mantra." }),
+    sa: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मन्त्रलेखनसमये अन्याः चिन्ताः विरामयन्तु।" }),
+    bn: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "মন্ত্র লেখার সময় অন্য চিন্তাগুলিকে কিছুক্ষণের জন্য থামতে দিন।" }),
+    as: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "মন্ত্ৰ লিখাৰ সময়ত আন চিন্তাবোৰক অলপ সময়ৰ বাবে থমকি থাকিবলৈ দিয়ক।" }),
+    gu: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "મંત્ર લખતી વખતે બાકીની ચિંતાઓને થોડો વિરામ આપો." }),
+    mr: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मंत्र लिहिताना इतर चिंता थोडा वेळ बाजूला ठेवा." }),
+    pa: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "ਮੰਤਰ ਲਿਖਦੇ ਸਮੇਂ ਬਾਕੀ ਚਿੰਤਾਵਾਂ ਨੂੰ ਕੁਝ ਪਲਾਂ ਲਈ ਠਹਿਰਣ ਦਿਓ।" }),
+    or: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "ମନ୍ତ୍ର ଲେଖିବା ସମୟରେ ଅନ୍ୟ ଚିନ୍ତାଗୁଡ଼ିକୁ କିଛି ସମୟ ପାଇଁ ବିରାମ ଦିଅନ୍ତୁ।" }),
+    ta: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "மந்திரம் எழுதும் வேளையில் மற்ற கவலைகளுக்கு சிறிது இடைவெளி கொடுங்கள்." }),
+    te: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "మంత్రం రాసే వేళ మిగతా చింతలకు కాసేపు విరామం ఇవ్వండి." }),
+    kn: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "ಮಂತ್ರ ಬರೆಯುವಾಗ ಉಳಿದ ಚಿಂತೆಗಳಿಗೆ ಸ್ವಲ್ಪ ವಿರಾಮ ನೀಡಿ." }),
+    ml: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "മന്ത്രം എഴുതുന്ന വേളയിൽ മറ്റു ചിന്തകൾക്ക് അല്പനേരം ഇടവേള നൽകുക." }),
+    ur: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "منتر لکھتے وقت باقی فکروں کو کچھ دیر کے لیے ٹھہرنے دیں۔" }),
+    ks: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "منتر لیکھن وقت باقی فکرو تھوڈا وقفہ دیو۔" }),
+    kok: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मंत्र बरयतना वेळार बाकी काळज्या थोड्या वेळा बाजूला दवरात." }),
+    sd: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "منتر لکڻ مهل باقي فڪرن کي ٿوري دير لاءِ ترسڻ ڏيو." }),
+    doi: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मंत्र लिखदे बेल्लै बाकी चिंतें गी थोह्ड़ी देर लेई विराम देओ।" }),
+    mai: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मंत्र लिखबाक समय बाकी चिन्तासभके किछु काल लेल विराम दिअ।" }),
+    mni: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "ꯃꯟꯇ꯭ꯔ ꯏꯕꯗꯥ ꯑꯇꯩ ꯁꯤꯟꯇꯥꯕꯁꯤꯡ ꯃꯇꯝ ꯑꯃꯗꯥ ꯊꯝꯃꯨ।" }),
+    brx: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मन्त्र लिरनाय समाव गुबुन चिन्ताफोरखौ खेबसे थादेर।" }),
+    sat: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "ᱢᱚᱱᱛᱚᱨ ᱚᱞ ᱚᱠᱛᱚ ᱮᱴᱟᱜ ᱪᱤᱱᱛᱟᱹ ᱠᱚ ᱛᱤᱱᱤᱡ ᱥᱟᱶ ᱛᱟᱦᱮᱱ ᱢᱮ᱾" }),
+    ne: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "मन्त्र लेख्ने बेला अरू चिन्तालाई केही बेर थाती राख्नुहोस्।" }),
+    other: Object.freeze({ "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।": "Pause your other worries while writing the mantra." })
+  });
+
+  function getThoughtIndexForDate(date) {
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
       throw new TypeError("A valid Date is required to select the daily thought.");
     }
     const localDate = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
     const dayNumber = Math.floor(localDate / 86400000);
-    const index = ((dayNumber % thoughts.length) + thoughts.length) % thoughts.length;
-    return thoughts[index];
+    return ((dayNumber % thoughts.length) + thoughts.length) % thoughts.length;
   }
 
-  const dailyThoughts = Object.freeze({ thoughts: Object.freeze(thoughts), getThoughtForDate });
+  function getThoughtForDate(date) {
+    return thoughts[getThoughtIndexForDate(date)];
+  }
+
+  function getLocalizedContent(date, language) {
+    const text = sectionTranslations[language] || sectionTranslations.en;
+    const index = getThoughtIndexForDate(date);
+    const translatedThoughts = thoughtsByLanguage[language];
+    const translatedPhrase = thoughtTranslationsByLanguage[language]
+      && thoughtTranslationsByLanguage[language][thoughts[index]];
+    const hasFullTranslation = Array.isArray(translatedThoughts)
+      && translatedThoughts.length === thoughts.length
+      && typeof translatedThoughts[index] === "string"
+      && translatedThoughts[index].trim().length > 0;
+    const hasPhraseTranslation = typeof translatedPhrase === "string" && translatedPhrase.trim().length > 0;
+    const hasTranslation = hasFullTranslation || hasPhraseTranslation;
+    const thoughtLanguage = hasTranslation ? (language === "other" ? "en" : language) : "hi";
+    const thought = hasFullTranslation
+      ? translatedThoughts[index]
+      : hasPhraseTranslation ? translatedPhrase : thoughts[index];
+
+    return Object.freeze({
+      heading: text.heading,
+      subtitle: text.subtitle,
+      thought,
+      thoughtLanguage,
+      isThoughtFallback: !hasTranslation
+    });
+  }
+
+  const dailyThoughts = Object.freeze({
+    thoughts: Object.freeze(thoughts),
+    sectionTranslations,
+    thoughtsByLanguage,
+    thoughtTranslationsByLanguage,
+    getThoughtForDate,
+    getLocalizedContent
+  });
   if (typeof module !== "undefined" && module.exports) module.exports = dailyThoughts;
   if (root) {
     root.DailySpiritualThoughts = dailyThoughts;
     const cardElement = document.querySelector(".daily-thought-card");
+    const headingElement = document.getElementById("dailyThoughtHeading");
+    const subtitleElement = document.getElementById("dailyThoughtSubtitle");
     const thoughtElement = document.getElementById("dailyThoughtText");
-    if (!cardElement || !thoughtElement) {
+    if (!cardElement || !headingElement || !subtitleElement || !thoughtElement) {
       console.error("Daily Spiritual Thought could not be initialized.");
       return;
     }
-    thoughtElement.textContent = getThoughtForDate(new Date());
+
+    function render(language) {
+      const localized = getLocalizedContent(new Date(), language);
+      headingElement.textContent = localized.heading;
+      subtitleElement.textContent = localized.subtitle;
+      thoughtElement.textContent = localized.thought;
+      headingElement.lang = language === "other" ? "en" : language;
+      subtitleElement.lang = language === "other" ? "en" : language;
+      thoughtElement.lang = localized.thoughtLanguage;
+    }
+
+    render(document.documentElement.lang || "hi");
+    root.addEventListener("mantra:languagechange", event => {
+      const language = event.detail && event.detail.language;
+      render(sectionTranslations[language] ? language : "other");
+    });
     cardElement.classList.add("is-visible");
   }
 }(typeof window !== "undefined" ? window : null));

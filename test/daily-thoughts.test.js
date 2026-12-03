@@ -2,7 +2,13 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { thoughts, getThoughtForDate } = require("../daily-thoughts.js");
+const {
+  thoughts,
+  sectionTranslations,
+  thoughtTranslationsByLanguage,
+  getThoughtForDate,
+  getLocalizedContent
+} = require("../daily-thoughts.js");
 
 test("daily spiritual thought collection has 365 unique entries", () => {
   assert.equal(thoughts.length, 365);
@@ -30,4 +36,56 @@ test("thoughts do not repeat within any run of 365 local dates", () => {
 
 test("daily thought rejects invalid dates", () => {
   assert.throws(() => getThoughtForDate(new Date("invalid")), TypeError);
+});
+
+test("daily thought section copy exists for every language selector option", () => {
+  const selectorLanguages = [
+    "hi", "en", "sa", "bn", "as", "gu", "mr", "pa", "or", "ta", "te", "kn",
+    "ml", "ur", "ks", "kok", "sd", "doi", "mai", "mni", "brx", "sat", "ne", "other"
+  ];
+
+  for (const language of selectorLanguages) {
+    assert.equal(typeof sectionTranslations[language].heading, "string", `${language} heading`);
+    assert.equal(typeof sectionTranslations[language].subtitle, "string", `${language} subtitle`);
+    assert.ok(sectionTranslations[language].heading.trim());
+    assert.ok(sectionTranslations[language].subtitle.trim());
+  }
+});
+
+test("untranslated thought entries fall back to the same date's Hindi thought", () => {
+  const date = new Date(2026, 5, 15, 12);
+  const localized = getLocalizedContent(date, "en");
+
+  assert.equal(localized.heading, sectionTranslations.en.heading);
+  assert.equal(localized.subtitle, sectionTranslations.en.subtitle);
+  assert.equal(localized.thought, getThoughtForDate(date));
+  assert.equal(localized.thoughtLanguage, "hi");
+  assert.equal(localized.isThoughtFallback, true);
+});
+
+test("the prompt's example thought is translated for every selector language", () => {
+  const sourceThought = "मंत्र लिखने के पल में बाकी चिंताओं को विराम दें।";
+  const date = new Date(2026, 11, 3, 12);
+
+  assert.equal(getThoughtForDate(date), sourceThought);
+  for (const language of Object.keys(sectionTranslations)) {
+    const localized = getLocalizedContent(date, language);
+    if (language === "hi") {
+      assert.equal(localized.thought, sourceThought);
+      assert.equal(localized.thoughtLanguage, "hi");
+    } else {
+      assert.notEqual(localized.thought, sourceThought, `${language} thought`);
+      assert.equal(localized.thoughtLanguage, language === "other" ? "en" : language);
+      assert.ok(thoughtTranslationsByLanguage[language][sourceThought]);
+    }
+  }
+});
+
+test("unknown languages use complete fallback copy and never return missing thought text", () => {
+  const localized = getLocalizedContent(new Date(2026, 5, 15), "unknown");
+
+  assert.equal(localized.heading, sectionTranslations.en.heading);
+  assert.equal(localized.subtitle, sectionTranslations.en.subtitle);
+  assert.equal(typeof localized.thought, "string");
+  assert.ok(localized.thought.trim());
 });
