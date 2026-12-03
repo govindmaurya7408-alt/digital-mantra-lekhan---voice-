@@ -1714,7 +1714,17 @@ function showView(name) {
   Object.entries(elements.views).forEach(([viewName, node]) => node.classList.toggle("hidden", viewName !== name));
   document.querySelectorAll(".nav-link[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
   if (name === "saved") renderSavedPages();
+  if (name === "writer") resizeWritingLines();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resizeWritingLine(textarea) {
+  textarea.style.height = "auto";
+  textarea.style.height = `${textarea.scrollHeight}px`;
+}
+
+function resizeWritingLines() {
+  elements.lines.querySelectorAll("textarea").forEach(resizeWritingLine);
 }
 
 function makeLines() {
@@ -1743,6 +1753,7 @@ function makeLines() {
       }
     });
     textarea.addEventListener("input", () => {
+      resizeWritingLine(textarea);
       const page = getActivePage();
       if (!page) return;
       page.lines[i] = textarea.value;
@@ -2101,6 +2112,7 @@ function renderPage(page) {
   elements.customWrap.classList.toggle("hidden", elements.mantra.value !== "custom");
   elements.lines.querySelectorAll("textarea").forEach((textarea, index) => {
     textarea.value = page.lines[index] || "";
+    resizeWritingLine(textarea);
   });
   elements.language.value = page.language || currentLanguage;
   currentLanguage = page.language || currentLanguage;
@@ -2302,7 +2314,10 @@ function clearPage() {
   if (!page) return;
   const hadContent = page.lines.some(line => line.trim());
   page.lines = Array(TOTAL_LINES).fill("");
-  elements.lines.querySelectorAll("textarea").forEach(field => { field.value = ""; });
+  elements.lines.querySelectorAll("textarea").forEach(field => {
+    field.value = "";
+    resizeWritingLine(field);
+  });
   updateProgress();
   if (hadContent) markPageDirty();
   showToast(text("pageCleared"));
@@ -2426,6 +2441,7 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
+window.addEventListener("resize", resizeWritingLines);
 elements.themeToggle.addEventListener("click", toggleTheme);
 elements.title.addEventListener("input", () => {
   elements.title.setCustomValidity("");
