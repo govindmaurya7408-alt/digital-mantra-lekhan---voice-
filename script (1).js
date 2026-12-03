@@ -1818,22 +1818,38 @@ function isClipboardInsertion(inputType = "") {
     .some(prefix => inputType.startsWith(prefix));
 }
 
+function isKeyboardPaste(event) {
+  return event.inputType === "insertText"
+    && typeof event.data === "string"
+    && !event.isComposing
+    && !compositionCommitFields.has(event.target)
+    && hasMultipleGraphemes(event.data);
+}
+
+function hasMultipleGraphemes(value) {
+  if (typeof Intl.Segmenter === "function") {
+    return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(value)].length > 1;
+  }
+  return Array.from(value).length > 2;
+}
+
 function blockWritingFieldClipboard(event) {
   const field = event.target;
   if (!isWritingField(field)) return;
   if (event.type === "beforeinput") {
     lastWritingValues.set(field, field.value);
-    if (!isClipboardInsertion(event.inputType)) return;
+    if (!isClipboardInsertion(event.inputType) && !isKeyboardPaste(event)) return;
   }
   event.preventDefault();
   event.stopImmediatePropagation();
-  if (event.type === "paste") {
+  if (event.type === "paste" || event.type === "beforeinput") {
     lastCopiedText = "";
     showToast(text("pasteBlocked"));
   }
 }
 
 let lastCopiedText = "";
+const compositionCommitFields = new WeakSet();
 
 document.addEventListener("copy", event => {
   if (isWritingField(event.target)) return;
@@ -1844,6 +1860,10 @@ document.addEventListener("copy", event => {
 
 document.addEventListener("compositionstart", event => {
   if (isWritingField(event.target)) lastCopiedText = "";
+}, true);
+
+document.addEventListener("compositionend", event => {
+  if (isWritingField(event.target)) compositionCommitFields.add(event.target);
 }, true);
 
 document.addEventListener("focusin", event => {
@@ -1857,15 +1877,17 @@ document.addEventListener("input", event => {
   const field = event.target;
   if (!isWritingField(field)) return;
   const inputType = event.inputType || "";
-  if (isClipboardInsertion(inputType)) {
+  if (isClipboardInsertion(inputType) || isKeyboardPaste(event)) {
     event.stopImmediatePropagation();
     field.value = lastWritingValues.get(field) || "";
     lastCopiedText = "";
+    compositionCommitFields.delete(field);
     showToast(text("pasteBlocked"));
     return;
   }
   const previousValue = lastWritingValues.get(field) || "";
-  if (lastCopiedText && normalizeClipboardText(getInsertedText(previousValue, field.value))
+  if (inputType === "insertText" && lastCopiedText
+      && normalizeClipboardText(getInsertedText(previousValue, field.value))
       === normalizeClipboardText(lastCopiedText)) {
     event.stopImmediatePropagation();
     field.value = previousValue;
@@ -1875,6 +1897,7 @@ document.addEventListener("input", event => {
   }
   lastCopiedText = "";
   lastWritingValues.set(field, field.value);
+  compositionCommitFields.delete(field);
 }, true);
 
 function getInsertedText(previousValue, nextValue) {
