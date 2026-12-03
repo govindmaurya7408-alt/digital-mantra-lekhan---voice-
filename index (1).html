@@ -286,6 +286,12 @@
     <span class="mic-indicator-label" data-i18n="micActive">माइक्रोफ़ोन चालू है — बोलें</span>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="pasteBlockedDialog" class="paste-blocked-dialog" role="alertdialog" aria-modal="true" aria-describedby="pasteBlockedMessage">
+    <form method="dialog">
+      <p id="pasteBlockedMessage"></p>
+      <button class="primary-button" type="submit">OK</button>
+    </form>
+  </dialog>
   <footer><span aria-hidden="true">✧</span> <span data-i18n="footer">A quiet space for your daily practice</span> <span aria-hidden="true">✧</span> <a href="privacy.html" data-i18n="privacyLink">Privacy</a></footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
