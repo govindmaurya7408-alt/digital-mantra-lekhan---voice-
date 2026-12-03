@@ -59,6 +59,13 @@ test("profile translations cover every named site language", () => {
   }
 });
 
+test("profile menu label is connected to profile translations", () => {
+  for (const file of ["index.html", "index (1).html"]) {
+    const html = fs.readFileSync(require.resolve(`../${file}`), "utf8");
+    assert.match(html, /<summary id="profileSummary" data-profile-i18n="profileTab">/);
+  }
+});
+
 test("authentication translations cover every named site language", () => {
   const expectedLanguages = Object.keys(profileTranslations).sort();
   const expectedKeys = Object.keys(authTranslations.en).sort();

@@ -3,7 +3,6 @@
 (function () {
   const authLink = document.getElementById("authLink");
   const profileMenu = document.getElementById("profileMenu");
-  const profileSummary = document.getElementById("profileSummary");
   const profileFields = document.getElementById("profileFields");
   const authWelcome = document.getElementById("authWelcome");
   const authStatus = document.getElementById("authStatus");
@@ -46,7 +45,6 @@
     const firstName = latestProfile && latestProfile.first_name
       ? latestProfile.first_name
       : latestUser.user_metadata && latestUser.user_metadata.first_name || "there";
-    profileSummary.textContent = profileText("profileTab");
     authWelcome.textContent = profileText("welcomeName").replace("{name}", firstName);
     addProfileField("profileFirstName", latestProfile && latestProfile.first_name);
     addProfileField("profileMiddleName", latestProfile && latestProfile.middle_name);
