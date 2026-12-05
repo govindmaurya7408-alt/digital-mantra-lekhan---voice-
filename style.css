@@ -579,7 +579,7 @@ footer a { color: var(--saffron-dark); }
 .leaderboard-personal-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; margin: 17px 0 0; }
 .leaderboard-personal-stats > div { min-width: 0; padding: 12px 10px; border: 1px solid #eadfc9; border-radius: 9px; background: rgba(255,255,255,.68); }
 .leaderboard-personal-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
-.leaderboard-sign-in { display: inline-flex; align-items: center; text-decoration: none; }
+
 .leaderboard-note { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
 .leaderboard-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 10px; margin: 25px 0 12px; }
 .leaderboard-search { min-width: 0; }

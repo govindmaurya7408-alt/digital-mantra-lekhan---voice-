@@ -1464,13 +1464,11 @@ const elements = {
   savedList: document.getElementById("savedPagesList"),
   savedEmpty: document.getElementById("savedEmpty"),
   leaderboardTopCards: document.getElementById("leaderboardTopCards"),
-  leaderboardTopEmpty: document.getElementById("leaderboardTopEmpty"),
+  leaderboardPersonalCard: document.getElementById("leaderboardPersonalCard"),
   leaderboardPersonalMessage: document.getElementById("leaderboardPersonalMessage"),
   leaderboardPersonalStats: document.getElementById("leaderboardPersonalStats"),
   leaderboardSearchMismatch: document.getElementById("leaderboardSearchMismatch"),
   leaderboardFindButton: document.getElementById("leaderboardFindButton"),
-  leaderboardOptButton: document.getElementById("leaderboardOptButton"),
-  leaderboardSignIn: document.getElementById("leaderboardSignIn"),
   leaderboardSearch: document.getElementById("leaderboardSearch"),
   leaderboardClearSearch: document.getElementById("leaderboardClearSearch"),
   leaderboardStatus: document.getElementById("leaderboardStatus"),
@@ -1527,7 +1525,6 @@ const leaderboardState = {
   total: 0,
   top: [],
   you: null,
-  viewerOptedIn: false,
   youMatchesSearch: true,
   loading: false,
   error: false,
@@ -2103,18 +2100,14 @@ function renderLeaderboardRow(entry) {
 
 function renderLeaderboard() {
   elements.leaderboardTopCards.replaceChildren(...leaderboardState.top.map(renderLeaderboardWinner));
-  elements.leaderboardTopEmpty.hidden = leaderboardState.loading
-    || leaderboardState.error
-    || leaderboardState.top.length > 0;
   elements.leaderboardRows.replaceChildren(...leaderboardState.entries.map(renderLeaderboardRow));
   elements.leaderboardLoading.hidden = !leaderboardState.loading;
   elements.leaderboardError.hidden = !leaderboardState.error;
   const showEmpty = !leaderboardState.loading && !leaderboardState.error && leaderboardState.entries.length === 0;
   elements.leaderboardEmpty.hidden = !showEmpty;
   if (showEmpty) {
-    const noParticipants = leaderboardState.total === 0 && !leaderboardState.search;
-    elements.leaderboardEmptyTitle.textContent = text(noParticipants ? "leaderboardNoParticipants" : "leaderboardNoResults");
-    elements.leaderboardEmptyDescription.hidden = noParticipants;
+    elements.leaderboardEmptyTitle.textContent = text("leaderboardNoResults");
+    elements.leaderboardEmptyDescription.hidden = !leaderboardState.search;
   } else {
     elements.leaderboardEmptyDescription.hidden = false;
   }
@@ -2133,14 +2126,13 @@ function renderLeaderboard() {
   elements.leaderboardRows.closest("table").setAttribute("aria-busy", String(leaderboardState.loading));
 
   const user = currentAccountUser();
-  elements.leaderboardSignIn.hidden = Boolean(user);
-  elements.leaderboardOptButton.hidden = !user || !leaderboardState.hasLoadedSnapshot || leaderboardState.error;
+  elements.leaderboardPersonalCard.classList.toggle("hidden", !user);
   elements.leaderboardFindButton.hidden = !user || !leaderboardState.hasLoadedSnapshot
-    || !leaderboardState.viewerOptedIn || !leaderboardState.you;
+    || !leaderboardState.you;
   elements.leaderboardPersonalStats.replaceChildren();
   elements.leaderboardSearchMismatch.hidden = true;
   if (!user) {
-    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalSignIn");
+    elements.leaderboardPersonalMessage.textContent = "";
     elements.leaderboardPersonalStats.classList.add("hidden");
     return;
   }
@@ -2151,22 +2143,14 @@ function renderLeaderboard() {
     elements.leaderboardPersonalStats.classList.add("hidden");
     return;
   }
-  if (!leaderboardState.viewerOptedIn) {
-    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalPrompt");
-    elements.leaderboardPersonalStats.classList.add("hidden");
-    elements.leaderboardOptButton.textContent = text("leaderboardOptIn");
-    return;
-  }
   if (!leaderboardState.you) {
     elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalMissing");
     elements.leaderboardPersonalStats.classList.add("hidden");
-    elements.leaderboardOptButton.textContent = text("leaderboardOptOut");
     return;
   }
 
   elements.leaderboardPersonalMessage.textContent = "";
   elements.leaderboardPersonalStats.classList.remove("hidden");
-  elements.leaderboardOptButton.textContent = text("leaderboardOptOut");
   elements.leaderboardSearchMismatch.hidden = leaderboardState.youMatchesSearch;
   const entry = leaderboardState.you;
   const badge = document.createElement("span");
@@ -2193,7 +2177,6 @@ async function loadLeaderboardSnapshot({ search, offset = 0, append = false } = 
     leaderboardState.total = 0;
     leaderboardState.top = [];
     leaderboardState.you = null;
-    leaderboardState.viewerOptedIn = false;
     leaderboardState.youMatchesSearch = false;
     leaderboardState.hasLoadedSnapshot = false;
   }
@@ -2209,16 +2192,46 @@ async function loadLeaderboardSnapshot({ search, offset = 0, append = false } = 
 
   try {
     const client = await getAccountClient();
-    const { data, error } = await client.rpc("get_leaderboard_snapshot", {
+    const { data: initialData, error } = await client.rpc("get_leaderboard_snapshot", {
       p_search: searchTerm,
       p_offset: pageOffset,
       p_limit: leaderboardPageSize
     });
     if (error) throw error;
     if (requestSequence !== leaderboardState.requestSequence) return;
+    if (!initialData || typeof initialData.viewer_opted_in !== "boolean") {
+      throw new Error("The leaderboard returned an invalid response.");
+    }
+
+    let data = initialData;
+    if (viewer && !data.viewer_opted_in) {
+      const activeUser = currentAccountUser();
+      if (!activeUser || activeUser.id !== viewer.id) return;
+      const { data: profile, error: profileError } = await client
+        .from("profiles")
+        .update({ leaderboard_opt_in: true })
+        .eq("id", viewer.id)
+        .select("id")
+        .maybeSingle();
+      if (profileError) throw profileError;
+      if (!profile) {
+        throw new Error("The signed-in profile could not be published to the leaderboard.");
+      }
+      if (!currentAccountUser() || currentAccountUser().id !== viewer.id) return;
+
+      const refreshed = await client.rpc("get_leaderboard_snapshot", {
+        p_search: searchTerm,
+        p_offset: pageOffset,
+        p_limit: leaderboardPageSize
+      });
+      if (refreshed.error) throw refreshed.error;
+      if (requestSequence !== leaderboardState.requestSequence) return;
+      data = refreshed.data;
+    }
+
     if (!data || !Array.isArray(data.entries) || !Array.isArray(data.top)
       || !Number.isFinite(Number(data.total)) || typeof data.viewer_opted_in !== "boolean"
-      || typeof data.you_matches_search !== "boolean") {
+      || typeof data.you_matches_search !== "boolean" || (viewer && !data.viewer_opted_in)) {
       throw new Error("The leaderboard returned an invalid response.");
     }
 
@@ -2229,7 +2242,6 @@ async function loadLeaderboardSnapshot({ search, offset = 0, append = false } = 
     leaderboardState.top = data.top.map(leaderboardEntryFromRecord);
     leaderboardState.you = data.you ? leaderboardEntryFromRecord(data.you) : null;
     leaderboardState.total = Number(data.total);
-    leaderboardState.viewerOptedIn = data.viewer_opted_in;
     leaderboardState.youMatchesSearch = data.you_matches_search;
     leaderboardState.hasLoadedSnapshot = true;
     leaderboardState.loading = false;
@@ -2240,36 +2252,6 @@ async function loadLeaderboardSnapshot({ search, offset = 0, append = false } = 
     leaderboardState.error = true;
     console.error("Could not load the public leaderboard.", error);
     renderLeaderboard();
-  }
-}
-
-async function toggleLeaderboardOptIn() {
-  const user = currentAccountUser();
-  if (!user) {
-    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalSignIn");
-    return;
-  }
-  const nextValue = !leaderboardState.viewerOptedIn;
-  elements.leaderboardOptButton.disabled = true;
-  try {
-    const client = await getAccountClient();
-    const { data, error } = await client
-      .from("profiles")
-      .update({ leaderboard_opt_in: nextValue })
-      .eq("id", user.id)
-      .select("id")
-      .maybeSingle();
-    if (error) throw error;
-    if (!data || !currentAccountUser() || currentAccountUser().id !== user.id) {
-      throw new Error("The signed-in profile could not be updated.");
-    }
-    await loadLeaderboardSnapshot({ search: leaderboardState.search, offset: 0 });
-    showToast(text(nextValue ? "leaderboardOptedIn" : "leaderboardOptedOut"));
-  } catch (error) {
-    console.error("Could not update leaderboard visibility.", error);
-    showToast(text("leaderboardOptError"));
-  } finally {
-    elements.leaderboardOptButton.disabled = false;
   }
 }
 
@@ -3766,7 +3748,6 @@ document.addEventListener("click", event => {
       });
       break;
     case "leaderboard-find": findLeaderboardUser(); break;
-    case "leaderboard-opt-in": toggleLeaderboardOptIn(); break;
     case "enable-location": requestUserLocation(currentAccountUser()); break;
     case "location-later":
       locationStatusKey = "";

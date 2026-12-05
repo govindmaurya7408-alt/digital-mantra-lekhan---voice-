@@ -255,10 +255,9 @@
           <span aria-hidden="true">✧</span>
         </div>
         <div id="leaderboardTopCards" class="leaderboard-top-grid"></div>
-        <p id="leaderboardTopEmpty" class="leaderboard-note" hidden data-i18n="leaderboardTopEmpty">No participants have opted in yet.</p>
       </section>
 
-      <section class="leaderboard-personal-card" aria-labelledby="leaderboardPersonalHeading">
+      <section id="leaderboardPersonalCard" class="leaderboard-personal-card" aria-labelledby="leaderboardPersonalHeading">
         <div class="leaderboard-personal-heading">
           <div>
             <p class="eyebrow" data-i18n="leaderboardPersonalEyebrow">YOUR PRACTICE</p>
@@ -271,8 +270,6 @@
         <p id="leaderboardSearchMismatch" class="leaderboard-note" hidden data-i18n="leaderboardSearchMismatch">Your rank is shown here, but your name is not in the current search results.</p>
         <div class="leaderboard-personal-actions">
           <button id="leaderboardFindButton" class="quiet-button" type="button" data-action="leaderboard-find" data-i18n="leaderboardFindMe" hidden>Find Me on Leaderboard</button>
-          <button id="leaderboardOptButton" class="primary-button" type="button" data-action="leaderboard-opt-in" hidden></button>
-          <a id="leaderboardSignIn" class="quiet-button leaderboard-sign-in" href="auth.html" data-i18n="leaderboardSignIn" hidden>Sign in to view your ranking</a>
         </div>
       </section>
 

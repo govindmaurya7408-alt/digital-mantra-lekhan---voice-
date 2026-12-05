@@ -193,7 +193,7 @@ test("only four built-in mantras are public and custom mantras are account-scope
   assert.match(schema, /on public\.custom_mantras for insert[\s\S]*?auth\.uid\(\)\) = user_id/i);
 });
 
-test("public leaderboard exposes only opted-in ranking data from private server ledgers", () => {
+test("public leaderboard exposes only enabled ranking data from private server ledgers", () => {
   const schema = fs.readFileSync(require.resolve("../supabase/schema.sql"), "utf8");
   const snapshotStart = schema.indexOf("create or replace function public.get_leaderboard_snapshot");
   const snapshotEnd = schema.indexOf("create or replace function public.create_profile_for_new_user");
@@ -229,28 +229,32 @@ test("public leaderboard exposes only opted-in ranking data from private server 
   assert.doesNotMatch(snapshot, /jsonb_build_object\(\s*'user_id'|email|mobile_number|date_of_birth|gender|custom_mantra/i);
 });
 
-test("leaderboard page includes public navigation, opt-in, search, and pagination controls", () => {
+test("leaderboard page automatically shows signed-in users without sign-in or opt-in prompts", () => {
   const html = fs.readFileSync(require.resolve("../index (1).html"), "utf8");
   const script = fs.readFileSync(require.resolve("../script (1).js"), "utf8");
+  const privacy = fs.readFileSync(require.resolve("../privacy.html"), "utf8");
   const titleValues = Array.from(script.matchAll(/leaderboardTitle:\s*"([^"]+)"/g), match => match[1]);
 
   assert.deepEqual(titleValues, ["Leaderboard", "लीडरबोर्ड"]);
   assert.doesNotMatch(`${html}\n${script}`, /global|वैश्विक/i);
   assert.match(html, /data-view="leaderboard"[^>]*data-i18n="leaderboardNav"/);
   assert.match(html, /id="leaderboardView"/);
+  assert.match(html, /id="leaderboardPersonalCard"/);
   assert.match(html, /id="leaderboardSearch"[^>]*type="search"/);
   assert.match(html, /id="leaderboardFindButton"[^>]*data-action="leaderboard-find"/);
-  assert.match(html, /id="leaderboardOptButton"[^>]*data-action="leaderboard-opt-in"/);
+  assert.doesNotMatch(html, /leaderboardOptButton|leaderboardSignIn|leaderboard-opt-in/);
   assert.match(html, /id="leaderboardLoadMore"[^>]*data-action="leaderboard-load-more"/);
-  for (const id of ["leaderboardTopEmpty", "leaderboardSearchMismatch", "leaderboardEmpty"]) {
+  for (const id of ["leaderboardSearchMismatch", "leaderboardEmpty"]) {
     const element = html.match(new RegExp(`<[^>]+id="${id}"[^>]*>`));
     assert.ok(element, `Expected leaderboard state element #${id}`);
     assert.match(element[0], /\shidden(?:\s|>)/);
     assert.doesNotMatch(element[0], /class="[^"]*\bhidden\b/);
   }
   assert.match(script, /\.rpc\("get_leaderboard_snapshot"/);
-  assert.match(script, /leaderboardTopEmpty\.hidden = leaderboardState\.loading[\s\S]*?leaderboardState\.error/);
-  assert.match(script, /\.update\(\{ leaderboard_opt_in: nextValue \}\)\s*\.eq\("id", user\.id\)/);
+  assert.match(script, /\.update\(\{ leaderboard_opt_in: true \}\)\s*\.eq\("id", viewer\.id\)/);
+  assert.match(script, /leaderboardPersonalCard\.classList\.toggle\("hidden", !user\)/);
+  assert.match(privacy, /When you open the Leaderboard while signed in,[\s\S]*?automatically appear on the public leaderboard/i);
+  assert.match(privacy, /लीडरबोर्ड खोलने पर आपका पहला और अंतिम नाम,[\s\S]*?अपने-आप दिखेंगे/);
 });
 
 test("leaderboard UI copy is complete for every language in the selector", () => {
