@@ -19,6 +19,7 @@
       <button class="nav-link active" type="button" data-view="home" data-i18n="home">Home</button>
       <button class="nav-link" type="button" data-action="start" data-i18n="start">Start Mantra Lekhan</button>
       <button class="nav-link" type="button" data-view="saved" data-i18n="saved">My Saved Pages</button>
+      <button class="nav-link" type="button" data-view="leaderboard" data-i18n="leaderboardNav">Leaderboard</button>
       <button id="profileNav" class="nav-link" type="button" data-view="profile" data-profile-i18n="profileTab" hidden>Profile</button>
       <button class="nav-link" type="button" data-view="about" data-i18n="about">About</button>
     </nav>
@@ -236,6 +237,78 @@
       <div id="savedPagesList" class="saved-pages-list"></div>
       <div id="savedEmpty" class="empty-state hidden"><span aria-hidden="true">❀</span><h2 data-i18n="emptyTitle">A fresh page awaits</h2><p data-i18n="emptyDescription">Your saved pages will appear here. Start writing to begin your collection.</p><button class="primary-button" type="button" data-action="start" data-i18n="startWriting">Start Writing</button></div>
       <p class="storage-notice" data-i18n="storageNotice">Your pages are saved only in this browser. Clearing site data may erase them.</p>
+    </section>
+
+    <section class="view leaderboard-view hidden" id="leaderboardView">
+      <div class="page-heading leaderboard-heading">
+        <div>
+          <p class="eyebrow" data-i18n="leaderboardEyebrow">COMMUNITY SADHANA</p>
+          <h1 data-i18n="leaderboardTitle">Global Leaderboard</h1>
+          <p class="section-intro" data-i18n="leaderboardSubtitle">Write Mantras, Earn Coins, and Rise in the Rankings</p>
+        </div>
+        <button class="quiet-button" type="button" data-action="leaderboard-refresh" data-i18n="leaderboardRefresh">Refresh rankings</button>
+      </div>
+
+      <section class="leaderboard-winners" aria-labelledby="leaderboardWinnersHeading">
+        <div class="leaderboard-section-heading">
+          <h2 id="leaderboardWinnersHeading" data-i18n="leaderboardTopHeading">Top practitioners</h2>
+          <span aria-hidden="true">✧</span>
+        </div>
+        <div id="leaderboardTopCards" class="leaderboard-top-grid"></div>
+        <p id="leaderboardTopEmpty" class="leaderboard-note" hidden data-i18n="leaderboardTopEmpty">No participants have opted in yet.</p>
+      </section>
+
+      <section class="leaderboard-personal-card" aria-labelledby="leaderboardPersonalHeading">
+        <div class="leaderboard-personal-heading">
+          <div>
+            <p class="eyebrow" data-i18n="leaderboardPersonalEyebrow">YOUR PRACTICE</p>
+            <h2 id="leaderboardPersonalHeading" data-i18n="leaderboardPersonalTitle">Your Ranking</h2>
+          </div>
+          <span class="leaderboard-personal-mark" aria-hidden="true">✧</span>
+        </div>
+        <p id="leaderboardPersonalMessage" class="leaderboard-personal-message" role="status" aria-live="polite"></p>
+        <dl id="leaderboardPersonalStats" class="leaderboard-personal-stats hidden"></dl>
+        <p id="leaderboardSearchMismatch" class="leaderboard-note" hidden data-i18n="leaderboardSearchMismatch">Your rank is shown here, but your name is not in the current search results.</p>
+        <div class="leaderboard-personal-actions">
+          <button id="leaderboardFindButton" class="quiet-button" type="button" data-action="leaderboard-find" data-i18n="leaderboardFindMe" hidden>Find Me on Leaderboard</button>
+          <button id="leaderboardOptButton" class="primary-button" type="button" data-action="leaderboard-opt-in" hidden></button>
+          <a id="leaderboardSignIn" class="quiet-button leaderboard-sign-in" href="auth.html" data-i18n="leaderboardSignIn" hidden>Sign in to view your ranking</a>
+        </div>
+      </section>
+
+      <div class="leaderboard-controls">
+        <label class="leaderboard-search">
+          <span class="sr-only" data-i18n="leaderboardSearchLabel">Search by user name</span>
+          <input id="leaderboardSearch" type="search" maxlength="100" placeholder="Search by user name..." data-i18n-placeholder="leaderboardSearchPlaceholder" autocomplete="off">
+        </label>
+        <button id="leaderboardClearSearch" class="quiet-button leaderboard-clear" type="button" data-action="leaderboard-clear-search" data-i18n="leaderboardClearSearch" hidden>Clear</button>
+        <p id="leaderboardStatus" class="leaderboard-status" role="status" aria-live="polite"></p>
+      </div>
+      <p id="leaderboardLoading" class="leaderboard-message" role="status" aria-live="polite" hidden data-i18n="leaderboardLoading">Loading rankings…</p>
+      <p id="leaderboardError" class="leaderboard-message leaderboard-error" role="alert" hidden data-i18n="leaderboardError">Rankings could not be loaded. Please try again.</p>
+      <div class="leaderboard-table-wrap">
+        <table class="leaderboard-table" aria-label="Global mantra rankings" data-i18n-aria="leaderboardTableAria">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="leaderboardRank">Rank</th>
+              <th scope="col" data-i18n="leaderboardName">User Name</th>
+              <th scope="col" data-i18n="leaderboardMantras">Written Mantras</th>
+              <th scope="col" data-i18n="leaderboardCoins">Total Coins</th>
+              <th scope="col" data-i18n="leaderboardBadge">Achievement</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardRows"></tbody>
+        </table>
+      </div>
+      <div id="leaderboardEmpty" class="empty-state" hidden>
+        <span aria-hidden="true">❀</span>
+        <h2 id="leaderboardEmptyTitle" data-i18n="leaderboardNoResults">No users found</h2>
+        <p id="leaderboardEmptyDescription" data-i18n="leaderboardNoResultsDescription">Try another name or clear the search.</p>
+      </div>
+      <div class="leaderboard-load-more">
+        <button id="leaderboardLoadMore" class="quiet-button" type="button" data-action="leaderboard-load-more" data-i18n="leaderboardLoadMore" hidden>Load More</button>
+      </div>
+      <p class="leaderboard-note leaderboard-footnote" data-i18n="leaderboardSavedDataNote">Mantra totals include saved page lines. Bonus coins are earned from saved writing and begin with this leaderboard.</p>
     </section>
 
     <section class="view profile-view hidden" id="profileView">

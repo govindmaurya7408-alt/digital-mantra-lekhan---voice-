@@ -1140,6 +1140,106 @@ Object.entries(translationCompletions).forEach(([code, additions]) => {
   translations[code] = { ...(translations[code] || {}), ...additions };
 });
 
+Object.assign(translations.en, {
+  leaderboardNav: "Leaderboard",
+  leaderboardEyebrow: "COMMUNITY SADHANA",
+  leaderboardTitle: "Global Leaderboard",
+  leaderboardSubtitle: "Write Mantras, Earn Coins, and Rise in the Rankings",
+  leaderboardRefresh: "Refresh rankings",
+  leaderboardTopHeading: "Top practitioners",
+  leaderboardTopEmpty: "No participants have opted in yet.",
+  leaderboardPersonalEyebrow: "YOUR PRACTICE",
+  leaderboardPersonalTitle: "Your Ranking",
+  leaderboardPersonalPrompt: "Sign in and opt in to show your first and last name on the public leaderboard.",
+  leaderboardPersonalSignIn: "Sign in to view your ranking. The public leaderboard is open to everyone.",
+  leaderboardPersonalHidden: "Your name and ranking are hidden until you opt in.",
+  leaderboardPersonalMissing: "Your public ranking is not available right now.",
+  leaderboardOptIn: "Show my name publicly",
+  leaderboardOptOut: "Hide my name",
+  leaderboardOptedIn: "Your public ranking is now visible.",
+  leaderboardOptedOut: "Your name is hidden from the public leaderboard.",
+  leaderboardOptError: "Your leaderboard setting could not be updated. Please try again.",
+  leaderboardSignIn: "Sign in",
+  leaderboardFindMe: "Find Me on Leaderboard",
+  leaderboardSearchMismatch: "Your rank is shown here, but your name is not in the current search results.",
+  leaderboardSearchLabel: "Search by user name",
+  leaderboardSearchPlaceholder: "Search by user name...",
+  leaderboardClearSearch: "Clear",
+  leaderboardLoading: "Loading rankings…",
+  leaderboardError: "Rankings could not be loaded. Please try again.",
+  leaderboardTableAria: "Global mantra rankings",
+  leaderboardRank: "Rank",
+  leaderboardName: "User Name",
+  leaderboardMantras: "Written Mantras",
+  leaderboardCoins: "Total Coins",
+  leaderboardBadge: "Achievement",
+  leaderboardNoResults: "No users found",
+  leaderboardNoResultsDescription: "Try another name or clear the search.",
+  leaderboardNoParticipants: "No one has opted in to the public leaderboard yet.",
+  leaderboardLoadMore: "Load More",
+  leaderboardSavedDataNote: "Mantra totals include existing saved page lines and lines saved from now on. Server-tracked bonus coins start when this feature is enabled.",
+  leaderboardYouLabel: "You",
+  leaderboardGold: "Gold",
+  leaderboardSilver: "Silver",
+  leaderboardBronze: "Bronze",
+  leaderboardParticipant: "Participant",
+  leaderboardRankLabel: "Rank #{rank}",
+  leaderboardNameLabel: "User",
+  leaderboardMantraLabel: "Written Mantras",
+  leaderboardCoinLabel: "Total Coins",
+  leaderboardResultCount: "{count} participants"
+});
+
+Object.assign(translations.hi, {
+  leaderboardNav: "लीडरबोर्ड",
+  leaderboardEyebrow: "सामुदायिक साधना",
+  leaderboardTitle: "वैश्विक लीडरबोर्ड",
+  leaderboardSubtitle: "मंत्र लिखें, सिक्के पाएँ और रैंकिंग में आगे बढ़ें",
+  leaderboardRefresh: "रैंकिंग ताज़ा करें",
+  leaderboardTopHeading: "शीर्ष साधक",
+  leaderboardTopEmpty: "अभी किसी ने सार्वजनिक रैंकिंग के लिए सहमति नहीं दी है।",
+  leaderboardPersonalEyebrow: "आपकी साधना",
+  leaderboardPersonalTitle: "आपकी रैंकिंग",
+  leaderboardPersonalPrompt: "साइन इन करके सहमति दें, ताकि आपका पहला और उपनाम सार्वजनिक लीडरबोर्ड पर दिखे।",
+  leaderboardPersonalSignIn: "अपनी रैंकिंग देखने के लिए साइन इन करें। सार्वजनिक लीडरबोर्ड सभी के लिए खुला है।",
+  leaderboardPersonalHidden: "सहमति देने तक आपका नाम और रैंकिंग छिपी रहेगी।",
+  leaderboardPersonalMissing: "आपकी सार्वजनिक रैंकिंग अभी उपलब्ध नहीं है।",
+  leaderboardOptIn: "मेरा नाम सार्वजनिक करें",
+  leaderboardOptOut: "मेरा नाम छिपाएँ",
+  leaderboardOptedIn: "आपकी सार्वजनिक रैंकिंग अब दिखाई देगी।",
+  leaderboardOptedOut: "आपका नाम सार्वजनिक लीडरबोर्ड से छिपा दिया गया है।",
+  leaderboardOptError: "लीडरबोर्ड सेटिंग अपडेट नहीं हो सकी। फिर कोशिश करें।",
+  leaderboardSignIn: "साइन इन",
+  leaderboardFindMe: "लीडरबोर्ड पर मुझे खोजें",
+  leaderboardSearchMismatch: "आपकी रैंक यहाँ दिख रही है, लेकिन वर्तमान खोज में आपका नाम नहीं है।",
+  leaderboardSearchLabel: "उपयोगकर्ता के नाम से खोजें",
+  leaderboardSearchPlaceholder: "उपयोगकर्ता के नाम से खोजें...",
+  leaderboardClearSearch: "साफ़ करें",
+  leaderboardLoading: "रैंकिंग लोड हो रही है…",
+  leaderboardError: "रैंकिंग लोड नहीं हो सकी। फिर कोशिश करें।",
+  leaderboardTableAria: "वैश्विक मंत्र रैंकिंग",
+  leaderboardRank: "रैंक",
+  leaderboardName: "उपयोगकर्ता का नाम",
+  leaderboardMantras: "लिखे मंत्र",
+  leaderboardCoins: "कुल सिक्के",
+  leaderboardBadge: "उपलब्धि",
+  leaderboardNoResults: "कोई उपयोगकर्ता नहीं मिला",
+  leaderboardNoResultsDescription: "दूसरा नाम खोजें या खोज साफ़ करें।",
+  leaderboardNoParticipants: "अभी किसी ने सार्वजनिक लीडरबोर्ड में शामिल होने की सहमति नहीं दी है।",
+  leaderboardLoadMore: "और देखें",
+  leaderboardSavedDataNote: "मंत्रों की कुल संख्या में पहले से सहेजी पंक्तियाँ और आगे सहेजी जाने वाली पंक्तियाँ शामिल हैं। सर्वर पर दर्ज बोनस सिक्के यह सुविधा शुरू होने के बाद से गिने जाएँगे।",
+  leaderboardYouLabel: "आप",
+  leaderboardGold: "स्वर्ण",
+  leaderboardSilver: "रजत",
+  leaderboardBronze: "कांस्य",
+  leaderboardParticipant: "साधक",
+  leaderboardRankLabel: "रैंक #{rank}",
+  leaderboardNameLabel: "उपयोगकर्ता",
+  leaderboardMantraLabel: "लिखे मंत्र",
+  leaderboardCoinLabel: "कुल सिक्के",
+  leaderboardResultCount: "{count} प्रतिभागी"
+});
+
 Object.assign(translations.hi, {
   streakEyebrow: "आपकी दैनिक साधना",
   streakHeading: "दैनिक मंत्र लेखन क्रम",
@@ -1281,6 +1381,7 @@ const elements = {
     home: document.getElementById("homeView"),
     writer: document.getElementById("writerView"),
     saved: document.getElementById("savedView"),
+    leaderboard: document.getElementById("leaderboardView"),
     profile: document.getElementById("profileView"),
     about: document.getElementById("aboutView")
   },
@@ -1319,6 +1420,24 @@ const elements = {
   saveStatus: document.getElementById("saveStatus"),
   savedList: document.getElementById("savedPagesList"),
   savedEmpty: document.getElementById("savedEmpty"),
+  leaderboardTopCards: document.getElementById("leaderboardTopCards"),
+  leaderboardTopEmpty: document.getElementById("leaderboardTopEmpty"),
+  leaderboardPersonalMessage: document.getElementById("leaderboardPersonalMessage"),
+  leaderboardPersonalStats: document.getElementById("leaderboardPersonalStats"),
+  leaderboardSearchMismatch: document.getElementById("leaderboardSearchMismatch"),
+  leaderboardFindButton: document.getElementById("leaderboardFindButton"),
+  leaderboardOptButton: document.getElementById("leaderboardOptButton"),
+  leaderboardSignIn: document.getElementById("leaderboardSignIn"),
+  leaderboardSearch: document.getElementById("leaderboardSearch"),
+  leaderboardClearSearch: document.getElementById("leaderboardClearSearch"),
+  leaderboardStatus: document.getElementById("leaderboardStatus"),
+  leaderboardLoading: document.getElementById("leaderboardLoading"),
+  leaderboardError: document.getElementById("leaderboardError"),
+  leaderboardRows: document.getElementById("leaderboardRows"),
+  leaderboardEmpty: document.getElementById("leaderboardEmpty"),
+  leaderboardEmptyTitle: document.getElementById("leaderboardEmptyTitle"),
+  leaderboardEmptyDescription: document.getElementById("leaderboardEmptyDescription"),
+  leaderboardLoadMore: document.getElementById("leaderboardLoadMore"),
   accountDashboard: document.getElementById("accountDashboard"),
   dashboardGreeting: document.getElementById("dashboardGreeting"),
   dashboardPageCount: document.getElementById("dashboardPageCount"),
@@ -1344,6 +1463,24 @@ let voiceRecognition = null;
 let voicePermissionPending = false;
 let voiceTargetIndex = 0;
 let lastFocusedLineIndex = 0;
+const leaderboardPageSize = 25;
+const leaderboardState = {
+  requestSequence: 0,
+  entries: [],
+  search: "",
+  offset: 0,
+  total: 0,
+  top: [],
+  you: null,
+  viewerOptedIn: false,
+  youMatchesSearch: true,
+  loading: false,
+  error: false,
+  hasLoadedSnapshot: false,
+  viewerId: null
+};
+let leaderboardSearchTimer = null;
+let leaderboardRefreshTimer = null;
 const storageKeys = initializeStorageKeys();
 let pages = loadPages();
 let savedCustomMantras = [];
@@ -1799,6 +1936,293 @@ function renderAccountDashboard() {
   });
 }
 
+function formatLeaderboardCount(value) {
+  return new Intl.NumberFormat(languages[currentLanguage] || "en-IN").format(Number(value) || 0);
+}
+
+function leaderboardBadgeLabel(badge) {
+  const keys = {
+    Gold: "leaderboardGold",
+    Silver: "leaderboardSilver",
+    Bronze: "leaderboardBronze",
+    Participant: "leaderboardParticipant"
+  };
+  return text(keys[badge] || "leaderboardParticipant");
+}
+
+function leaderboardEntryFromRecord(record) {
+  if (!record || !Number.isInteger(Number(record.rank)) || Number(record.rank) < 1
+      || typeof record.display_name !== "string" || !record.display_name.trim()
+      || !Number.isFinite(Number(record.total_mantras)) || Number(record.total_mantras) < 0
+      || !Number.isFinite(Number(record.total_coins)) || Number(record.total_coins) < 0
+      || !["Gold", "Silver", "Bronze", "Participant"].includes(record.badge)
+      || typeof record.is_you !== "boolean") {
+    throw new Error("The leaderboard returned an invalid entry.");
+  }
+  return {
+    rank: Number(record.rank),
+    displayName: record.display_name,
+    totalMantras: Number(record.total_mantras),
+    totalCoins: Number(record.total_coins),
+    badge: record.badge,
+    isYou: record.is_you
+  };
+}
+
+function createLeaderboardStat(label, value) {
+  const wrapper = document.createElement("div");
+  const term = document.createElement("dt");
+  const description = document.createElement("dd");
+  term.textContent = label;
+  description.textContent = value;
+  wrapper.append(term, description);
+  return wrapper;
+}
+
+function renderLeaderboardWinner(entry) {
+  const card = document.createElement("article");
+  card.className = `leaderboard-winner leaderboard-rank-${entry.rank}`;
+  const medal = document.createElement("span");
+  medal.className = "leaderboard-medal";
+  medal.setAttribute("aria-hidden", "true");
+  medal.textContent = ["👑", "🥈", "🥉"][entry.rank - 1] || "✧";
+  const rank = document.createElement("p");
+  rank.className = "leaderboard-winner-rank";
+  rank.textContent = text("leaderboardRankLabel", { rank: formatLeaderboardCount(entry.rank) });
+  const name = document.createElement("h3");
+  name.textContent = entry.displayName;
+  const stats = document.createElement("dl");
+  stats.className = "leaderboard-winner-stats";
+  stats.append(
+    createLeaderboardStat(text("leaderboardMantraLabel"), formatLeaderboardCount(entry.totalMantras)),
+    createLeaderboardStat(text("leaderboardCoinLabel"), formatLeaderboardCount(entry.totalCoins))
+  );
+  card.append(medal, rank, name, stats);
+  return card;
+}
+
+function renderLeaderboardRow(entry) {
+  const row = document.createElement("tr");
+  row.dataset.rank = String(entry.rank);
+  row.classList.toggle("is-you", entry.isYou);
+  const rank = document.createElement("td");
+  rank.dataset.label = text("leaderboardRank");
+  rank.textContent = `#${formatLeaderboardCount(entry.rank)}`;
+  const name = document.createElement("td");
+  name.dataset.label = text("leaderboardName");
+  const nameText = document.createElement("span");
+  nameText.textContent = entry.displayName;
+  name.append(nameText);
+  if (entry.isYou) {
+    const you = document.createElement("span");
+    you.className = "leaderboard-you-tag";
+    you.textContent = text("leaderboardYouLabel");
+    name.append(" ", you);
+  }
+  const mantras = document.createElement("td");
+  mantras.dataset.label = text("leaderboardMantras");
+  mantras.textContent = formatLeaderboardCount(entry.totalMantras);
+  const coins = document.createElement("td");
+  coins.dataset.label = text("leaderboardCoins");
+  coins.textContent = formatLeaderboardCount(entry.totalCoins);
+  const badgeCell = document.createElement("td");
+  badgeCell.dataset.label = text("leaderboardBadge");
+  const badge = document.createElement("span");
+  badge.className = `leaderboard-badge is-${entry.badge.toLowerCase()}`;
+  badge.textContent = leaderboardBadgeLabel(entry.badge);
+  badgeCell.append(badge);
+  row.append(rank, name, mantras, coins, badgeCell);
+  return row;
+}
+
+function renderLeaderboard() {
+  elements.leaderboardTopCards.replaceChildren(...leaderboardState.top.map(renderLeaderboardWinner));
+  elements.leaderboardTopEmpty.hidden = leaderboardState.loading
+    || leaderboardState.error
+    || leaderboardState.top.length > 0;
+  elements.leaderboardRows.replaceChildren(...leaderboardState.entries.map(renderLeaderboardRow));
+  elements.leaderboardLoading.hidden = !leaderboardState.loading;
+  elements.leaderboardError.hidden = !leaderboardState.error;
+  const showEmpty = !leaderboardState.loading && !leaderboardState.error && leaderboardState.entries.length === 0;
+  elements.leaderboardEmpty.hidden = !showEmpty;
+  if (showEmpty) {
+    const noParticipants = leaderboardState.total === 0 && !leaderboardState.search;
+    elements.leaderboardEmptyTitle.textContent = text(noParticipants ? "leaderboardNoParticipants" : "leaderboardNoResults");
+    elements.leaderboardEmptyDescription.hidden = noParticipants;
+  } else {
+    elements.leaderboardEmptyDescription.hidden = false;
+  }
+  elements.leaderboardStatus.textContent = leaderboardState.loading
+    ? text("leaderboardLoading")
+    : leaderboardState.error
+      ? text("leaderboardError")
+      : leaderboardState.total
+        ? text("leaderboardResultCount", { count: formatLeaderboardCount(leaderboardState.total) })
+        : "";
+  elements.leaderboardLoadMore.hidden = leaderboardState.loading
+    || leaderboardState.error
+    || leaderboardState.offset + leaderboardState.entries.length >= leaderboardState.total;
+  elements.leaderboardLoadMore.disabled = leaderboardState.loading;
+  elements.leaderboardClearSearch.hidden = !elements.leaderboardSearch.value;
+  elements.leaderboardRows.closest("table").setAttribute("aria-busy", String(leaderboardState.loading));
+
+  const user = currentAccountUser();
+  elements.leaderboardSignIn.hidden = Boolean(user);
+  elements.leaderboardOptButton.hidden = !user || !leaderboardState.hasLoadedSnapshot || leaderboardState.error;
+  elements.leaderboardFindButton.hidden = !user || !leaderboardState.hasLoadedSnapshot
+    || !leaderboardState.viewerOptedIn || !leaderboardState.you;
+  elements.leaderboardPersonalStats.replaceChildren();
+  elements.leaderboardSearchMismatch.hidden = true;
+  if (!user) {
+    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalSignIn");
+    elements.leaderboardPersonalStats.classList.add("hidden");
+    return;
+  }
+  if (!leaderboardState.hasLoadedSnapshot) {
+    elements.leaderboardPersonalMessage.textContent = text(leaderboardState.error
+      ? "leaderboardError"
+      : "leaderboardLoading");
+    elements.leaderboardPersonalStats.classList.add("hidden");
+    return;
+  }
+  if (!leaderboardState.viewerOptedIn) {
+    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalPrompt");
+    elements.leaderboardPersonalStats.classList.add("hidden");
+    elements.leaderboardOptButton.textContent = text("leaderboardOptIn");
+    return;
+  }
+  if (!leaderboardState.you) {
+    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalMissing");
+    elements.leaderboardPersonalStats.classList.add("hidden");
+    elements.leaderboardOptButton.textContent = text("leaderboardOptOut");
+    return;
+  }
+
+  elements.leaderboardPersonalMessage.textContent = "";
+  elements.leaderboardPersonalStats.classList.remove("hidden");
+  elements.leaderboardOptButton.textContent = text("leaderboardOptOut");
+  elements.leaderboardSearchMismatch.hidden = leaderboardState.youMatchesSearch;
+  const entry = leaderboardState.you;
+  const badge = document.createElement("span");
+  badge.className = `leaderboard-badge is-${entry.badge.toLowerCase()}`;
+  badge.textContent = leaderboardBadgeLabel(entry.badge);
+  elements.leaderboardPersonalStats.append(
+    createLeaderboardStat(text("leaderboardRank"), text("leaderboardRankLabel", { rank: formatLeaderboardCount(entry.rank) })),
+    createLeaderboardStat(text("leaderboardNameLabel"), entry.displayName),
+    createLeaderboardStat(text("leaderboardMantraLabel"), formatLeaderboardCount(entry.totalMantras)),
+    createLeaderboardStat(text("leaderboardCoinLabel"), formatLeaderboardCount(entry.totalCoins)),
+    createLeaderboardStat(text("leaderboardBadge"), badge.textContent)
+  );
+}
+
+async function loadLeaderboardSnapshot({ search, offset = 0, append = false } = {}) {
+  const requestSequence = ++leaderboardState.requestSequence;
+  const searchTerm = typeof search === "string" ? search.trim() : elements.leaderboardSearch.value.trim();
+  const pageOffset = Math.max(0, Number(offset) || 0);
+  const viewer = currentAccountUser();
+  const viewerId = viewer && viewer.id || null;
+  if (leaderboardState.viewerId !== viewerId) {
+    leaderboardState.viewerId = viewerId;
+    leaderboardState.entries = [];
+    leaderboardState.total = 0;
+    leaderboardState.top = [];
+    leaderboardState.you = null;
+    leaderboardState.viewerOptedIn = false;
+    leaderboardState.youMatchesSearch = false;
+    leaderboardState.hasLoadedSnapshot = false;
+  }
+  leaderboardState.search = searchTerm;
+  if (!append) leaderboardState.offset = pageOffset;
+  leaderboardState.loading = true;
+  leaderboardState.error = false;
+  if (!append) {
+    leaderboardState.entries = [];
+    leaderboardState.total = 0;
+  }
+  renderLeaderboard();
+
+  try {
+    const client = await getAccountClient();
+    const { data, error } = await client.rpc("get_leaderboard_snapshot", {
+      p_search: searchTerm,
+      p_offset: pageOffset,
+      p_limit: leaderboardPageSize
+    });
+    if (error) throw error;
+    if (requestSequence !== leaderboardState.requestSequence) return;
+    if (!data || !Array.isArray(data.entries) || !Array.isArray(data.top)
+      || !Number.isFinite(Number(data.total)) || typeof data.viewer_opted_in !== "boolean"
+      || typeof data.you_matches_search !== "boolean") {
+      throw new Error("The leaderboard returned an invalid response.");
+    }
+
+    const entries = data.entries.map(leaderboardEntryFromRecord);
+    leaderboardState.entries = append
+      ? [...leaderboardState.entries, ...entries]
+      : entries;
+    leaderboardState.top = data.top.map(leaderboardEntryFromRecord);
+    leaderboardState.you = data.you ? leaderboardEntryFromRecord(data.you) : null;
+    leaderboardState.total = Number(data.total);
+    leaderboardState.viewerOptedIn = data.viewer_opted_in;
+    leaderboardState.youMatchesSearch = data.you_matches_search;
+    leaderboardState.hasLoadedSnapshot = true;
+    leaderboardState.loading = false;
+    renderLeaderboard();
+  } catch (error) {
+    if (requestSequence !== leaderboardState.requestSequence) return;
+    leaderboardState.loading = false;
+    leaderboardState.error = true;
+    console.error("Could not load the public leaderboard.", error);
+    renderLeaderboard();
+  }
+}
+
+async function toggleLeaderboardOptIn() {
+  const user = currentAccountUser();
+  if (!user) {
+    elements.leaderboardPersonalMessage.textContent = text("leaderboardPersonalSignIn");
+    return;
+  }
+  const nextValue = !leaderboardState.viewerOptedIn;
+  elements.leaderboardOptButton.disabled = true;
+  try {
+    const client = await getAccountClient();
+    const { data, error } = await client
+      .from("profiles")
+      .update({ leaderboard_opt_in: nextValue })
+      .eq("id", user.id)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data || !currentAccountUser() || currentAccountUser().id !== user.id) {
+      throw new Error("The signed-in profile could not be updated.");
+    }
+    await loadLeaderboardSnapshot({ search: leaderboardState.search, offset: 0 });
+    showToast(text(nextValue ? "leaderboardOptedIn" : "leaderboardOptedOut"));
+  } catch (error) {
+    console.error("Could not update leaderboard visibility.", error);
+    showToast(text("leaderboardOptError"));
+  } finally {
+    elements.leaderboardOptButton.disabled = false;
+  }
+}
+
+async function findLeaderboardUser() {
+  if (!leaderboardState.you) return;
+  elements.leaderboardSearch.value = "";
+  let offset = Math.floor((leaderboardState.you.rank - 1) / leaderboardPageSize) * leaderboardPageSize;
+  await loadLeaderboardSnapshot({ search: "", offset });
+  if (leaderboardState.error || !leaderboardState.you) return;
+  const updatedOffset = Math.floor((leaderboardState.you.rank - 1) / leaderboardPageSize) * leaderboardPageSize;
+  if (updatedOffset !== offset) {
+    offset = updatedOffset;
+    await loadLeaderboardSnapshot({ search: "", offset });
+    if (leaderboardState.error || !leaderboardState.you) return;
+  }
+  const row = elements.leaderboardRows.querySelector(`tr[data-rank="${leaderboardState.you.rank}"]`);
+  if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 function accountPageRecord(userId, page) {
   return {
     user_id: userId,
@@ -2148,6 +2572,9 @@ function showView(name) {
   document.querySelectorAll(".nav-link[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
   if (name === "saved") renderSavedPages();
   if (name === "writer") resizeWritingLines();
+  if (name === "leaderboard") {
+    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -2963,6 +3390,22 @@ document.addEventListener("click", event => {
     case "import-local-pages": importBrowserPages(); break;
     case "clear": clearPage(); break;
     case "save-custom-mantra": saveCustomMantra(); break;
+    case "leaderboard-refresh":
+      loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
+      break;
+    case "leaderboard-clear-search":
+      elements.leaderboardSearch.value = "";
+      loadLeaderboardSnapshot({ search: "", offset: 0 });
+      break;
+    case "leaderboard-load-more":
+      loadLeaderboardSnapshot({
+        search: leaderboardState.search,
+        offset: leaderboardState.offset + leaderboardState.entries.length,
+        append: true
+      });
+      break;
+    case "leaderboard-find": findLeaderboardUser(); break;
+    case "leaderboard-opt-in": toggleLeaderboardOptIn(); break;
     case "voice": toggleVoiceTyping(); break;
     case "streak-month-prev":
       streakMonthCursor = new Date(streakMonthCursor.getFullYear(), streakMonthCursor.getMonth() - 1, 1);
@@ -2976,6 +3419,15 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
+elements.leaderboardSearch.addEventListener("input", () => {
+  const search = elements.leaderboardSearch.value;
+  elements.leaderboardClearSearch.hidden = !search;
+  leaderboardState.requestSequence += 1;
+  if (leaderboardSearchTimer) window.clearTimeout(leaderboardSearchTimer);
+  leaderboardSearchTimer = window.setTimeout(() => {
+    loadLeaderboardSnapshot({ search, offset: 0 });
+  }, 250);
+});
 window.addEventListener("resize", resizeWritingLines);
 elements.themeToggle.addEventListener("click", toggleTheme);
 elements.title.addEventListener("input", () => {
@@ -3006,6 +3458,9 @@ window.addEventListener("mantra:profile-session", event => {
   renderStreakDashboard();
   renderAccountDashboard();
   syncCustomMantras(user);
+  if (!elements.views.leaderboard.classList.contains("hidden")) {
+    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
+  }
   syncAccountPages(user).catch(error => {
     console.error("Could not synchronize the user's saved mantra pages.", error);
     showToast(text("cloudLoadError"));
@@ -3022,6 +3477,11 @@ window.addEventListener("storage", event => {
   }
 });
 window.addEventListener("mantra:profile-updated", renderAccountDashboard);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !elements.views.leaderboard.classList.contains("hidden")) {
+    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
+  }
+});
 
 renderCustomMantraOptions();
 applyTheme(currentTheme);
@@ -3047,6 +3507,12 @@ if (new URLSearchParams(window.location.search).get("continue") === "write") {
 }
 syncAccountPages(currentAccountUser());
 window.setInterval(updateClock, 1000);
+leaderboardRefreshTimer = window.setInterval(() => {
+  if (!document.hidden && !elements.views.leaderboard.classList.contains("hidden")
+      && !leaderboardState.loading) {
+    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
+  }
+}, 60000);
 window.addEventListener("beforeunload", event => {
   const page = getActivePage();
   if (!page || !page.isDirty || page.isDraftSaved) return;

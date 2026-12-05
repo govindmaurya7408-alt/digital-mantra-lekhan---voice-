@@ -191,6 +191,61 @@ test("only four built-in mantras are public and custom mantras are account-scope
   assert.match(schema, /on public\.custom_mantras for insert[\s\S]*?auth\.uid\(\)\) = user_id/i);
 });
 
+test("public leaderboard exposes only opted-in ranking data from private server ledgers", () => {
+  const schema = fs.readFileSync(require.resolve("../supabase/schema.sql"), "utf8");
+  const snapshotStart = schema.indexOf("create or replace function public.get_leaderboard_snapshot");
+  const snapshotEnd = schema.indexOf("create or replace function public.create_profile_for_new_user");
+  const snapshot = schema.slice(snapshotStart, snapshotEnd);
+
+  assert.match(schema, /leaderboard_opt_in boolean not null default false/i);
+  assert.match(schema, /insert into public\.leaderboard_seeded_totals[\s\S]*?on conflict \(user_id\) do nothing/i);
+  assert.match(schema, /after insert or update of lines on public\.mantra_pages/i);
+  assert.match(schema, /primary key \(user_id, event_date, page_id, line_index\)/i);
+  assert.match(schema, /primary key \(user_id, reward_id\)/i);
+  assert.match(schema, /length\(btrim\(v_new_line\)\) > 0 and v_new_line is distinct from v_old_line/i);
+  assert.match(schema, /if v_inserted = 0 then\s+return/i);
+  assert.match(schema, /on conflict \(user_id, reward_id\) do nothing/i);
+  for (const table of [
+    "leaderboard_seeded_totals",
+    "leaderboard_line_events",
+    "leaderboard_daily_progress",
+    "leaderboard_coin_rewards"
+  ]) {
+    assert.match(schema, new RegExp(`alter table public\\.${table} enable row level security`, "i"));
+    assert.match(schema, new RegExp(`revoke all on table public\\.${table} from public, anon, authenticated`, "i"));
+  }
+
+  assert.match(snapshot, /security definer[\s\S]*?set search_path = ''/i);
+  assert.match(snapshot, /where profile\.leaderboard_opt_in/i);
+  assert.match(snapshot, /row_number\(\) over\s*\(\s*order by total_coins desc,\s*total_mantras desc,\s*display_name collate "C",\s*user_id\s*\)/i);
+  assert.ok(snapshot.indexOf("ranked as") < snapshot.indexOf("search_matches as"));
+  assert.match(snapshot, /'you_matches_search'/i);
+  assert.match(snapshot, /'total_coins'/i);
+  assert.match(snapshot, /grant execute on function public\.get_leaderboard_snapshot\(text, integer, integer\) to anon, authenticated/i);
+  assert.doesNotMatch(snapshot, /jsonb_build_object\(\s*'user_id'|email|mobile_number|date_of_birth|gender|custom_mantra/i);
+});
+
+test("leaderboard page includes public navigation, opt-in, search, and pagination controls", () => {
+  const html = fs.readFileSync(require.resolve("../index (1).html"), "utf8");
+  const script = fs.readFileSync(require.resolve("../script (1).js"), "utf8");
+
+  assert.match(html, /data-view="leaderboard"[^>]*data-i18n="leaderboardNav"/);
+  assert.match(html, /id="leaderboardView"/);
+  assert.match(html, /id="leaderboardSearch"[^>]*type="search"/);
+  assert.match(html, /id="leaderboardFindButton"[^>]*data-action="leaderboard-find"/);
+  assert.match(html, /id="leaderboardOptButton"[^>]*data-action="leaderboard-opt-in"/);
+  assert.match(html, /id="leaderboardLoadMore"[^>]*data-action="leaderboard-load-more"/);
+  for (const id of ["leaderboardTopEmpty", "leaderboardSearchMismatch", "leaderboardEmpty"]) {
+    const element = html.match(new RegExp(`<[^>]+id="${id}"[^>]*>`));
+    assert.ok(element, `Expected leaderboard state element #${id}`);
+    assert.match(element[0], /\shidden(?:\s|>)/);
+    assert.doesNotMatch(element[0], /class="[^"]*\bhidden\b/);
+  }
+  assert.match(script, /\.rpc\("get_leaderboard_snapshot"/);
+  assert.match(script, /leaderboardTopEmpty\.hidden = leaderboardState\.loading[\s\S]*?leaderboardState\.error/);
+  assert.match(script, /\.update\(\{ leaderboard_opt_in: nextValue \}\)\s*\.eq\("id", user\.id\)/);
+});
+
 test("auth client requests the Vercel config route and explains an HTML 404", async () => {
   let request;
   const response = {
