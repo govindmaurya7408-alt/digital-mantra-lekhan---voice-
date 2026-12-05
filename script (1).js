@@ -35,6 +35,7 @@ const translations = {
     micActive: "माइक्रोफ़ोन चालू है — बोलें",
     voiceStopped: "आवाज़ से लिखना रुका।", voiceWritten: "मंत्र लिख दिया गया।",
     voiceCorrected: "मंत्र पहचानकर शुद्ध रूप में लिखा गया।",
+    voiceIncomplete: "पूरा मंत्र नहीं मिला। केवल मंत्र का नाम बोलने पर लिखा नहीं जाएगा।",
     pageUnsaved: "यह पृष्ठ अभी सहेजा नहीं गया है।", unsavedChanges: "बदलाव अभी सहेजे नहीं गए हैं।",
     draftSaved: "ड्राफ़्ट ब्राउज़र में सुरक्षित है; सूची में जोड़ने के लिए पृष्ठ सहेजें।",
     emptyPage: "सहेजने से पहले कम से कम एक मंत्र पंक्ति लिखें।",
@@ -1026,6 +1027,7 @@ const translationCompletions = {
     micActive: "Microphone is on — speak now",
     voiceStopped: "Voice typing stopped.", voiceWritten: "Mantra written.",
     voiceCorrected: "Recognized mantra written in its standard form.",
+    voiceIncomplete: "The complete mantra was not recognized. Saying only the mantra name will not write it.",
     pageUnsaved: "This page is not saved yet.", unsavedChanges: "Your changes are not saved yet.",
     draftSaved: "Draft saved in this browser; press Save Page to add it to your list.",
     emptyPage: "Write at least one mantra line before saving.",
@@ -3138,22 +3140,40 @@ function mantraWordMatchScore(transcript, mantraText) {
   return matches / mantraWords.size;
 }
 
-function findSpokenMantra(transcript) {
-  const normalizedTranscript = normalizeVoiceText(transcript);
-  for (const [mantraId, names] of Object.entries(spokenMantraNames)) {
-    if (names.some(name => normalizedTranscript.includes(normalizeVoiceText(name)))) return mantraId;
-  }
-
-  let bestMatch = null;
-  let bestScore = 0;
-  for (const [mantraId, mantra] of Object.entries(mantras)) {
-    const score = Math.max(...Object.values(mantra).map(value => mantraWordMatchScore(transcript, value)));
-    if (score > bestScore) {
-      bestMatch = mantraId;
-      bestScore = score;
+function levenshteinSimilarity(left, right) {
+  if (!left && !right) return 1;
+  if (!left || !right) return 0;
+  const rows = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+    let previous = rows[0];
+    rows[0] = leftIndex;
+    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+      const saved = rows[rightIndex];
+      const substitution = previous + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1);
+      rows[rightIndex] = Math.min(rows[rightIndex] + 1, rows[rightIndex - 1] + 1, substitution);
+      previous = saved;
     }
   }
-  return bestScore >= 0.7 ? bestMatch : null;
+  return 1 - rows[right.length] / Math.max(left.length, right.length);
+}
+
+function isCompleteMantraSpoken(transcript) {
+  const selected = elements.mantra.value;
+  const expectedText = selected === "custom"
+    ? elements.custom.value.trim()
+    : elements.reference.textContent.trim();
+  const normalizedTranscript = normalizeVoiceText(transcript);
+  const normalizedExpected = normalizeVoiceText(expectedText);
+  if (!normalizedTranscript || !normalizedExpected) return false;
+
+  const transcriptLength = normalizedTranscript.length;
+  const expectedLength = normalizedExpected.length;
+  const lengthRatio = transcriptLength / expectedLength;
+  if (lengthRatio < 0.7 || lengthRatio > 1.35) return false;
+
+  const wordCoverage = mantraWordMatchScore(normalizedTranscript, normalizedExpected);
+  const characterSimilarity = levenshteinSimilarity(normalizedTranscript, normalizedExpected);
+  return wordCoverage >= 0.75 && (characterSimilarity >= 0.72 || normalizedTranscript === normalizedExpected);
 }
 
 function getMantraText(mantraId) {
@@ -3217,7 +3237,7 @@ async function toggleVoiceTyping() {
 
     const recognition = new Recognition();
     recognition.lang = languages[currentLanguage] || "hi-IN";
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = false;
     recognition.onstart = () => {
       elements.micIndicator.classList.remove("hidden");
@@ -3229,21 +3249,24 @@ async function toggleVoiceTyping() {
         if (!event.results[index].isFinal) continue;
         const transcript = event.results[index][0].transcript.trim();
         if (!transcript) continue;
-        const matchedMantra = findSpokenMantra(transcript);
-        const writtenText = matchedMantra ? getMantraText(matchedMantra) : transcript;
+        const matchedMantra = isCompleteMantraSpoken(transcript);
+        if (!matchedMantra) {
+          elements.voiceStatus.textContent = text("voiceIncomplete");
+          showToast(text("voiceIncomplete"));
+          recognition.stop();
+          break;
+        }
+        const writtenText = elements.mantra.value === "custom"
+          ? elements.custom.value.trim()
+          : elements.reference.textContent.trim();
         const fields = elements.lines.querySelectorAll("textarea");
         const field = fields[voiceTargetIndex];
         if (!field) break;
         field.value = `${field.value.trim()}${field.value.trim() ? " " : ""}${writtenText}`.slice(0, field.maxLength);
         field.dispatchEvent(new Event("input", { bubbles: true }));
-        elements.voiceStatus.textContent = text(matchedMantra ? "voiceCorrected" : "voiceWritten");
-        voiceTargetIndex = findEmptyVoiceLine((voiceTargetIndex + 1) % fields.length);
-        if (voiceTargetIndex < 0) {
-          showToast(text("voiceNoLines"));
-          recognition.stop();
-          break;
-        }
-        fields[voiceTargetIndex].focus();
+        elements.voiceStatus.textContent = text("voiceWritten");
+        recognition.stop();
+        break;
       }
     };
     recognition.onerror = event => {
