@@ -137,6 +137,22 @@ test("authentication page only references available localized strings", () => {
   }
 });
 
+test("account forms expose an Enter submit button", () => {
+  const formCases = [
+    { file: "auth.html", ids: ["loginForm", "signupForm", "forgotForm", "resetForm"] },
+    { file: "index (1).html", ids: ["profileForm", "profilePasswordForm"] }
+  ];
+
+  for (const { file, ids } of formCases) {
+    const html = fs.readFileSync(require.resolve(`../${file}`), "utf8");
+    for (const id of ids) {
+      const form = html.match(new RegExp(`<form id="${id}"[\\s\\S]*?<\\/form>`));
+      assert.ok(form, `${id} exists`);
+      assert.match(form[0], /class="quiet-button enter-submit" type="submit">[\s\S]*?Enter<\/button>/);
+    }
+  }
+});
+
 test("saved mantra records are validated and isolated with row-level security", () => {
   const schema = fs.readFileSync(require.resolve("../supabase/schema.sql"), "utf8");
 

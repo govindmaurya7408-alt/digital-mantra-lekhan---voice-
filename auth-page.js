@@ -79,9 +79,10 @@
   }
 
   function setBusy(form, busy, labelKey) {
-    const button = form.querySelector("button[type='submit']");
-    button.disabled = busy;
-    button.querySelector("[data-submit-label]").textContent = text(busy ? "pleaseWait" : labelKey);
+    form.querySelectorAll("button[type='submit']").forEach(button => {
+      button.disabled = busy;
+    });
+    form.querySelector("[data-submit-label]").textContent = text(busy ? "pleaseWait" : labelKey);
   }
 
   function rememberPreference() {

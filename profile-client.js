@@ -122,8 +122,10 @@
       return;
     }
 
-    const button = profileForm.querySelector('button[type="submit"]');
-    button.disabled = true;
+    const buttons = profileForm.querySelectorAll('button[type="submit"]');
+    buttons.forEach(button => {
+      button.disabled = true;
+    });
     try {
       const client = await window.MantraAuthClient.getClient(rememberSession());
       const { data, error } = await client
@@ -143,7 +145,9 @@
       console.error("Could not save the user's profile.", error);
       setStatus(profileStatus, text("profileSaveError"));
     } finally {
-      button.disabled = false;
+      buttons.forEach(button => {
+        button.disabled = false;
+      });
     }
   });
 
@@ -166,8 +170,10 @@
       return;
     }
 
-    const button = passwordForm.querySelector('button[type="submit"]');
-    button.disabled = true;
+    const buttons = passwordForm.querySelectorAll('button[type="submit"]');
+    buttons.forEach(button => {
+      button.disabled = true;
+    });
     try {
       const client = await window.MantraAuthClient.getClient(rememberSession());
       const { error: verificationError } = await client.auth.signInWithPassword({
@@ -186,7 +192,9 @@
       console.error("Could not change the user's password.", error);
       setStatus(passwordStatus, text("profilePasswordError"));
     } finally {
-      button.disabled = false;
+      buttons.forEach(button => {
+        button.disabled = false;
+      });
     }
   });
 

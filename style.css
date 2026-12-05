@@ -377,6 +377,9 @@ footer a { color: var(--saffron-dark); }
 .profile-field input[readonly] { background: #f7f1e7; color: var(--muted); }
 .profile-field-wide { grid-column: 1 / -1; }
 .profile-submit { min-width: 155px; }
+.enter-submit { min-height: 34px; padding: 7px 12px; font-size: 12px; }
+.auth-submit + .enter-submit { display: block; margin: 8px 0 0 auto; }
+.profile-submit + .enter-submit { margin: 8px 0 0 8px; }
 .profile-form-status { min-height: 18px; margin: 12px 0 8px; color: #984e3f; font-size: 12px; line-height: 1.55; }
 .profile-form-status.success { color: var(--green); }
 .profile-password-card { display: flex; flex-direction: column; gap: 13px; }
