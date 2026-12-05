@@ -205,6 +205,8 @@ test("public leaderboard exposes only opted-in ranking data from private server 
   assert.match(schema, /primary key \(user_id, reward_id\)/i);
   assert.match(schema, /length\(btrim\(v_new_line\)\) > 0 and v_new_line is distinct from v_old_line/i);
   assert.match(schema, /if v_inserted = 0 then\s+return/i);
+  assert.match(schema, /if v_line_count < 5 or v_completed then\s+return/i);
+  assert.match(schema, /set completed = progress\.line_count >= 5/i);
   assert.match(schema, /on conflict \(user_id, reward_id\) do nothing/i);
   for (const table of [
     "leaderboard_seeded_totals",

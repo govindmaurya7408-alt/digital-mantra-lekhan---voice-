@@ -8,7 +8,7 @@
   if (root) root.MantraStreak = api;
 }(typeof window === "undefined" ? globalThis : window, function (localTime) {
   const STORAGE_PREFIX = "mantraLekhan.streak.v2";
-  const DAILY_TARGET = 30;
+  const DAILY_TARGET = 5;
   const milestones = [
     { days: 3, coins: 10, id: "streak-3" },
     { days: 7, coins: 30, id: "streak-7", badge: "Bronze" },
@@ -88,6 +88,50 @@
         }
         days.set(date, validateDay(day, date));
       }
+      const earnedRewardIds = new Set(
+        [...days.values()].flatMap(day => day.rewards.map(reward => reward.id))
+      );
+      let previousActivity = null;
+      let previousCompleted = null;
+      let longestStreak = 0;
+      [...days.keys()].sort().forEach(date => {
+        const day = days.get(date);
+        const serializedDay = JSON.stringify(day);
+        const completed = day.lineIds.length >= DAILY_TARGET;
+        const currentStreak = completed
+          ? previousCompleted && dayDifference(previousCompleted.date, date) === 1
+            ? previousCompleted.currentStreak + 1
+            : 1
+          : previousActivity && dayDifference(previousActivity.date, date) === 1
+            ? previousActivity.currentStreak
+            : 0;
+        longestStreak = Math.max(longestStreak, day.longestStreak, completed ? currentStreak : 0);
+        const rewards = [...day.rewards];
+        const milestone = completed && milestones.find(item => item.days === currentStreak);
+        if (milestone && !earnedRewardIds.has(milestone.id)) {
+          rewards.push({
+            id: milestone.id,
+            days: milestone.days,
+            coins: milestone.coins,
+            badge: milestone.badge || null,
+            date
+          });
+          earnedRewardIds.add(milestone.id);
+        }
+        const migratedDay = {
+          ...day,
+          completed,
+          currentStreak,
+          longestStreak,
+          rewards
+        };
+        days.set(date, migratedDay);
+        if (JSON.stringify(migratedDay) !== serializedDay) {
+          storage.setItem(`${dayPrefix}${date}`, JSON.stringify(migratedDay));
+        }
+        if (completed) previousCompleted = migratedDay;
+        previousActivity = migratedDay;
+      });
       return days;
     }
 

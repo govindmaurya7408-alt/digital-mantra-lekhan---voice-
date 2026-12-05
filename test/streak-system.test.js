@@ -24,7 +24,7 @@ function completeDay(store, date, prefix) {
   return result;
 }
 
-test("new streak data starts empty and partial writing is not a completed streak day", () => {
+test("new streak data starts empty and four mantras do not complete the daily target", () => {
   const storage = createMemoryStorage();
   const store = createStore(storage, "new-user");
   const today = new Date(2026, 0, 3, 10);
@@ -35,13 +35,13 @@ test("new streak data starts empty and partial writing is not a completed streak
   }
 
   const snapshot = store.snapshot(today);
-  assert.equal(snapshot.todayCount, 29);
-  assert.equal(snapshot.totalMantras, 29);
+  assert.equal(snapshot.todayCount, DAILY_TARGET - 1);
+  assert.equal(snapshot.totalMantras, DAILY_TARGET - 1);
   assert.deepEqual(snapshot.completedDays, []);
   assert.equal(snapshot.currentStreak, 0);
 });
 
-test("the thirtieth distinct completed line completes the target once and persists through refresh", () => {
+test("the fifth distinct mantra completes the target while extra mantras remain unlimited", () => {
   const storage = createMemoryStorage();
   const store = createStore(storage, "target-user");
   const today = new Date(2026, 0, 3, 10);
@@ -49,16 +49,43 @@ test("the thirtieth distinct completed line completes the target once and persis
   for (let line = 0; line < DAILY_TARGET - 1; line += 1) {
     assert.equal(store.recordLine(`line-${line}`, today).targetReached, false);
   }
-  const complete = store.recordLine("line-29", today);
+  const complete = store.recordLine("line-4", today);
   assert.equal(complete.targetReached, true);
   assert.equal(complete.snapshot.currentStreak, 1);
   assert.equal(complete.snapshot.longestStreak, 1);
 
+  assert.equal(store.recordLine("line-5", today).targetReached, false);
+  assert.equal(store.recordLine("line-6", today).targetReached, false);
   const refreshed = createStore(storage, "target-user");
-  assert.equal(refreshed.snapshot(today).todayCount, DAILY_TARGET);
-  assert.equal(refreshed.recordLine("line-29", today).changed, false);
+  assert.equal(refreshed.snapshot(today).todayCount, 7);
+  assert.equal(refreshed.recordLine("line-4", today).changed, false);
   assert.equal(refreshed.snapshot(today).currentStreak, 1);
   assert.deepEqual(refreshed.snapshot(today).completedDays, ["2026-01-03"]);
+});
+
+test("legacy five-mantra days migrate into the new streak target", () => {
+  const storage = createMemoryStorage();
+  const store = createStore(storage, "legacy-target");
+  const dates = ["2026-01-01", "2026-01-02", "2026-01-03"];
+  dates.forEach(date => {
+    storage.setItem(`${store.storageKey}.day.${date}`, JSON.stringify({
+      version: 1,
+      date,
+      lineIds: ["line-1", "line-2", "line-3", "line-4", "line-5"],
+      completed: false,
+      currentStreak: 0,
+      longestStreak: 0,
+      rewards: []
+    }));
+  });
+
+  store.refresh();
+  const snapshot = store.snapshot(new Date("2026-01-03T12:00:00"));
+
+  assert.deepEqual(snapshot.completedDays, dates);
+  assert.equal(snapshot.currentStreak, 3);
+  assert.equal(snapshot.longestStreak, 3);
+  assert.deepEqual(snapshot.rewards.map(reward => reward.id), ["streak-3"]);
 });
 
 test("consecutive target days extend the streak and award each milestone only once", () => {
@@ -136,7 +163,7 @@ test("a missed day resets the current streak on the next new line but preserves 
   const afterActivity = store.snapshot(new Date(2026, 1, 4, 12));
   assert.equal(afterActivity.currentStreak, 0);
   assert.equal(afterActivity.longestStreak, 2);
-  assert.equal(afterActivity.totalMantras, 61);
+  assert.equal(afterActivity.totalMantras, DAILY_TARGET * 2 + 1);
   assert.equal(afterActivity.totalWritingDays, 3);
 });
 

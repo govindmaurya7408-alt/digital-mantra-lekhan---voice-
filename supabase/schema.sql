@@ -251,7 +251,7 @@ begin
     set line_count = public.leaderboard_daily_progress.line_count + 1
   returning line_count, completed into v_line_count, v_completed;
 
-  if v_line_count < 30 or v_completed then
+  if v_line_count < 5 or v_completed then
     return;
   end if;
 
@@ -302,6 +302,84 @@ begin
   end if;
 end;
 $$;
+
+with qualifying_days as (
+  select
+    user_id,
+    event_date,
+    event_date - row_number() over (partition by user_id order by event_date)::integer as streak_group
+  from public.leaderboard_daily_progress
+  where line_count >= 5
+),
+streak_runs as (
+  select
+    user_id,
+    event_date,
+    row_number() over (partition by user_id, streak_group order by event_date)::integer as current_streak
+  from qualifying_days
+),
+streak_history as (
+  select
+    user_id,
+    event_date,
+    current_streak,
+    max(current_streak) over (
+      partition by user_id
+      order by event_date
+      rows between unbounded preceding and current row
+    )::integer as longest_streak
+  from streak_runs
+),
+reconciled_progress as (
+  select
+    progress.user_id,
+    progress.event_date,
+    coalesce(history.current_streak, 0) as current_streak,
+    greatest(progress.longest_streak, coalesce(history.longest_streak, 0)) as longest_streak
+  from public.leaderboard_daily_progress as progress
+  left join streak_history as history
+    on history.user_id = progress.user_id
+   and history.event_date = progress.event_date
+)
+update public.leaderboard_daily_progress as progress
+set completed = progress.line_count >= 5,
+    current_streak = reconciled.current_streak,
+    longest_streak = reconciled.longest_streak
+from reconciled_progress as reconciled
+where reconciled.user_id = progress.user_id
+  and reconciled.event_date = progress.event_date;
+
+with qualifying_days as (
+  select
+    user_id,
+    event_date,
+    event_date - row_number() over (partition by user_id order by event_date)::integer as streak_group
+  from public.leaderboard_daily_progress
+  where completed
+),
+streak_runs as (
+  select
+    user_id,
+    event_date,
+    row_number() over (partition by user_id, streak_group order by event_date)::integer as current_streak
+  from qualifying_days
+)
+insert into public.leaderboard_coin_rewards (user_id, reward_id, coins)
+select distinct on (streaks.user_id, milestones.reward_id)
+  streaks.user_id,
+  milestones.reward_id,
+  milestones.coins
+from streak_runs as streaks
+join (
+  values
+    (3, 'streak-3', 10),
+    (7, 'streak-7', 30),
+    (14, 'streak-14', 60),
+    (30, 'streak-30', 150)
+) as milestones(days, reward_id, coins)
+  on milestones.days = streaks.current_streak
+order by streaks.user_id, milestones.reward_id, streaks.event_date
+on conflict (user_id, reward_id) do nothing;
 
 revoke all on function public.record_leaderboard_line_event(uuid, text, integer) from public, anon, authenticated;
 

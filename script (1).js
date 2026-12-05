@@ -1290,8 +1290,8 @@ Object.assign(translations.hi, {
   streakCountOne: "{count} दिन",
   streakCountLabel: "{count} दिन",
   streakCoinsUnit: "बोनस सिक्के",
-  streakProgressLabel: "{count} में से {target} मंत्र पंक्तियाँ पूरी",
-  streakRemaining: "आज का संकल्प पूरा करने के लिए {count} पंक्तियाँ और लिखें।",
+  streakProgressLabel: "{count} मंत्र आज लिखे · दैनिक क्रम के लिए कम से कम {target} आवश्यक",
+  streakRemaining: "आज का क्रम पूरा करने के लिए {count} मंत्र और लिखें।",
   streakComplete: "अभिनंदन! आज का मंत्र लेखन संकल्प पूरा हुआ। कल फिर मिलते हैं एक नए संकल्प के साथ। 🙏",
   streakCurrent: "वर्तमान क्रम",
   streakLongest: "सबसे लंबा क्रम",
@@ -1339,8 +1339,8 @@ Object.assign(translations.en, {
   streakCountOne: "{count} day",
   streakCountLabel: "{count} days",
   streakCoinsUnit: "bonus coins",
-  streakProgressLabel: "{count} of {target} mantra lines completed",
-  streakRemaining: "Write {count} more lines to complete today's sankalp.",
+  streakProgressLabel: "{count} mantras today · at least {target} to keep your streak",
+  streakRemaining: "Write {count} more to complete today's streak.",
   streakComplete: "Congratulations! Today's mantra-writing sankalp is complete. See you tomorrow with a fresh sankalp. 🙏",
   streakCurrent: "Current streak",
   streakLongest: "Longest streak",
@@ -1936,7 +1936,8 @@ function renderStreakDashboard() {
     return;
   }
 
-  const todayProgress = Math.min(snapshot.todayCount, window.MantraStreak.DAILY_TARGET);
+  const todayProgress = snapshot.todayCount;
+  const targetProgress = Math.min(todayProgress, window.MantraStreak.DAILY_TARGET);
   const remaining = Math.max(0, window.MantraStreak.DAILY_TARGET - todayProgress);
   elements.streakCurrentText.textContent = text("streakCurrentTitle", { count: snapshot.currentStreak });
   elements.streakCountLabel.textContent = text(
@@ -1947,8 +1948,8 @@ function renderStreakDashboard() {
     count: todayProgress,
     target: window.MantraStreak.DAILY_TARGET
   });
-  elements.streakProgressBar.setAttribute("aria-valuenow", String(todayProgress));
-  elements.streakProgressFill.style.width = `${(todayProgress / window.MantraStreak.DAILY_TARGET) * 100}%`;
+  elements.streakProgressBar.setAttribute("aria-valuenow", String(targetProgress));
+  elements.streakProgressFill.style.width = `${(targetProgress / window.MantraStreak.DAILY_TARGET) * 100}%`;
   elements.streakRemainingText.textContent = remaining
     ? text("streakRemaining", { count: remaining })
     : "";
