@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf7ed">
-  <title>Privacy Notice | Digital Mantra Lekhan</title>
+  <title>गोपनीयता सूचना | डिजिटल मंत्र लेखन</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="privacy-page">
@@ -35,8 +35,21 @@
     </article>
   </main>
   <script>
-    const language = new URLSearchParams(window.location.search).get("lang") === "hi" ? "hi" : "en";
+    const requestedLanguage = new URLSearchParams(window.location.search).get("lang");
+    let savedLanguage = "hi";
+    try {
+      const preference = window.localStorage.getItem("mantraLekhan.language.v1");
+      if (preference === "en" || preference === "other") savedLanguage = "en";
+    } catch (error) {
+      console.error("Could not read the saved language preference.", error);
+    }
+    const language = requestedLanguage === "hi" || requestedLanguage === "en"
+      ? requestedLanguage
+      : savedLanguage;
     document.documentElement.lang = language;
+    document.title = language === "hi"
+      ? "गोपनीयता सूचना | डिजिटल मंत्र लेखन"
+      : "Privacy Notice | Digital Mantra Lekhan";
     document.querySelectorAll("[data-language]").forEach(section => {
       section.hidden = section.dataset.language !== language;
     });

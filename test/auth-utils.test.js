@@ -74,6 +74,43 @@ test("home page keeps only the header language selector", () => {
   }
 });
 
+test("privacy notice defaults to Hindi and follows the saved language", () => {
+  const html = fs.readFileSync(require.resolve("../privacy.html"), "utf8");
+  assert.match(html, /<html lang="hi">/);
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+
+  function renderPrivacy(savedLanguage, search = "") {
+    const sections = [{ dataset: { language: "en" } }, { dataset: { language: "hi" } }];
+    const document = {
+      documentElement: {},
+      querySelectorAll: () => sections
+    };
+    vm.runInNewContext(script, {
+      URLSearchParams,
+      window: {
+        location: { search },
+        localStorage: { getItem: key => key === "mantraLekhan.language.v1" ? savedLanguage : null }
+      },
+      document,
+      console
+    });
+    return {
+      language: document.documentElement.lang,
+      title: document.title,
+      visibleLanguage: sections.find(section => !section.hidden).dataset.language
+    };
+  }
+
+  assert.deepEqual(renderPrivacy(null), {
+    language: "hi",
+    title: "गोपनीयता सूचना | डिजिटल मंत्र लेखन",
+    visibleLanguage: "hi"
+  });
+  assert.equal(renderPrivacy("en").visibleLanguage, "en");
+  assert.equal(renderPrivacy("other").visibleLanguage, "en");
+  assert.equal(renderPrivacy("en", "?lang=hi").visibleLanguage, "hi");
+});
+
 test("authentication translations cover every named site language", () => {
   const expectedLanguages = Object.keys(profileTranslations).sort();
   const expectedKeys = Object.keys(authTranslations.en).sort();
