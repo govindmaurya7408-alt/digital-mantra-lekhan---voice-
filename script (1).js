@@ -1134,6 +1134,104 @@ Object.entries(translationCompletions).forEach(([code, additions]) => {
   translations[code] = { ...(translations[code] || {}), ...additions };
 });
 
+Object.assign(translations.hi, {
+  streakEyebrow: "आपकी दैनिक साधना",
+  streakHeading: "दैनिक मंत्र लेखन क्रम",
+  streakCurrentTitle: "🔥 {count} दिन की निरंतर साधना",
+  streakCountOne: "{count} दिन",
+  streakCountLabel: "{count} दिन",
+  streakCoinsUnit: "बोनस सिक्के",
+  streakProgressLabel: "{count} में से {target} मंत्र पंक्तियाँ पूरी",
+  streakRemaining: "आज का संकल्प पूरा करने के लिए {count} पंक्तियाँ और लिखें।",
+  streakComplete: "अभिनंदन! आज का मंत्र लेखन संकल्प पूरा हुआ। कल फिर मिलते हैं एक नए संकल्प के साथ। 🙏",
+  streakCurrent: "वर्तमान क्रम",
+  streakLongest: "सबसे लंबा क्रम",
+  streakToday: "आज की मंत्र प्रगति",
+  streakTotal: "कुल लिखे मंत्र",
+  streakWritingDays: "कुल लेखन दिवस",
+  streakCoins: "कुल अर्जित बोनस सिक्के",
+  streakStatsAria: "साधना क्रम के आँकड़े",
+  streakMotivation0: "नियमित अभ्यास और धैर्य से मन को एकाग्र करने में मदद मिलती है।",
+  streakMotivation1: "हर दिन का छोटा प्रयास, निरंतर साधना की ओर एक कदम है।",
+  streakMotivation2: "आज का संकल्प, कल की अच्छी आदत बन सकता है।",
+  streakWeekHeading: "इस सप्ताह",
+  streakWeekAria: "वर्तमान सप्ताह के सात दिन",
+  streakCurrentWeek: "इस सप्ताह के दिन",
+  streakMonthWritingDays: "इस महीने {count} लेखन दिवस",
+  streakPreviousMonth: "पिछला महीना",
+  streakNextMonth: "अगला महीना",
+  streakAchievements: "साधना के पड़ाव",
+  streakRewardNote: "पड़ाव के पुरस्कार इस ब्राउज़र में केवल एक बार दर्ज होते हैं।",
+  streakMilestone: "{count} दिन",
+  streakCoinReward: "{count} बोनस सिक्के",
+  streakBadgeReward: "{badge} उपलब्धि",
+  streakEarned: "प्राप्त",
+  streakNotEarned: "अभी प्राप्त नहीं",
+  streakDateCompleted: "{date}: दैनिक लक्ष्य पूरा",
+  streakDateWritten: "{date}: लेखन दिवस",
+  streakDateEmpty: "{date}: अभी लेखन नहीं",
+  streakDateToday: "आज",
+  streakDateMilestone: "उपलब्धि पड़ाव",
+  streakStorageError: "लेखन क्रम सहेजा नहीं जा सका। ब्राउज़र स्टोरेज जाँचें और फिर कोशिश करें।",
+  streakMonth: "महीना",
+  streakBadgeBronze: "कांस्य",
+  streakBadgeSilver: "रजत",
+  streakBadgeGold: "स्वर्ण",
+  streakBadgeSadhana: "साधना",
+  streakBadgeAdvanced: "उन्नत साधना",
+  streakBadgeConsistency: "निरंतरता",
+  streakBadgeDedication: "दीर्घकालीन समर्पण"
+});
+
+Object.assign(translations.en, {
+  streakEyebrow: "YOUR DAILY SADHANA",
+  streakHeading: "Daily mantra-writing streak",
+  streakCurrentTitle: "🔥 {count}-day streak",
+  streakCountOne: "{count} day",
+  streakCountLabel: "{count} days",
+  streakCoinsUnit: "bonus coins",
+  streakProgressLabel: "{count} of {target} mantra lines completed",
+  streakRemaining: "Write {count} more lines to complete today's sankalp.",
+  streakComplete: "Congratulations! Today's mantra-writing sankalp is complete. See you tomorrow with a fresh sankalp. 🙏",
+  streakCurrent: "Current streak",
+  streakLongest: "Longest streak",
+  streakToday: "Today's mantra progress",
+  streakTotal: "Total mantras written",
+  streakWritingDays: "Total writing days",
+  streakCoins: "Total bonus coins earned",
+  streakStatsAria: "Sadhana streak statistics",
+  streakMotivation0: "Regular practice and patience can help nurture concentration.",
+  streakMotivation1: "A small effort each day is one step toward a steady practice.",
+  streakMotivation2: "Today's intention can become tomorrow's good habit.",
+  streakWeekHeading: "This week",
+  streakWeekAria: "The seven days of the current week",
+  streakCurrentWeek: "Days this week",
+  streakMonthWritingDays: "{count} writing days this month",
+  streakPreviousMonth: "Previous month",
+  streakNextMonth: "Next month",
+  streakAchievements: "Sadhana milestones",
+  streakRewardNote: "Milestone rewards are recorded once in this browser.",
+  streakMilestone: "{count} days",
+  streakCoinReward: "{count} bonus coins",
+  streakBadgeReward: "{badge} achievement",
+  streakEarned: "Earned",
+  streakNotEarned: "Not earned yet",
+  streakDateCompleted: "{date}: daily target completed",
+  streakDateWritten: "{date}: writing day",
+  streakDateEmpty: "{date}: no writing recorded",
+  streakDateToday: "Today",
+  streakDateMilestone: "Milestone achievement",
+  streakStorageError: "Your streak progress could not be saved. Check browser storage and try again.",
+  streakMonth: "Month",
+  streakBadgeBronze: "Bronze",
+  streakBadgeSilver: "Silver",
+  streakBadgeGold: "Gold",
+  streakBadgeSadhana: "Sadhana",
+  streakBadgeAdvanced: "Advanced Sadhana",
+  streakBadgeConsistency: "Consistency",
+  streakBadgeDedication: "Long-term Dedication"
+});
+
 const mantras = {
   gayatri: {
     hi: "ॐ भूर्भुवः स्वः तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि धियो यो नः प्रचोदयात् ॥",
@@ -1192,6 +1290,26 @@ const elements = {
   progress: document.getElementById("progressText"),
   progressBar: document.querySelector(".progress-track"),
   progressFill: document.getElementById("progressFill"),
+  streakThought: document.getElementById("streakThought"),
+  streakProgressCard: document.getElementById("streakProgressCard"),
+  streakCurrentText: document.getElementById("streakCurrentText"),
+  streakCountLabel: document.getElementById("streakCountLabel"),
+  streakProgressText: document.getElementById("streakProgressText"),
+  streakProgressBar: document.getElementById("streakProgressBar"),
+  streakProgressFill: document.getElementById("streakProgressFill"),
+  streakRemainingText: document.getElementById("streakRemainingText"),
+  streakCompletionMessage: document.getElementById("streakCompletionMessage"),
+  streakCurrentStat: document.getElementById("streakCurrentStat"),
+  streakLongestStat: document.getElementById("streakLongestStat"),
+  streakTodayStat: document.getElementById("streakTodayStat"),
+  streakTotalStat: document.getElementById("streakTotalStat"),
+  streakWritingDaysStat: document.getElementById("streakWritingDaysStat"),
+  streakCoinsStat: document.getElementById("streakCoinsStat"),
+  streakWeek: document.getElementById("streakWeek"),
+  streakMonthHeading: document.getElementById("streakMonthHeading"),
+  streakMonthSummary: document.getElementById("streakMonthSummary"),
+  streakCalendar: document.getElementById("streakCalendar"),
+  streakAchievementList: document.getElementById("streakAchievementList"),
   saveStatus: document.getElementById("saveStatus"),
   savedList: document.getElementById("savedPagesList"),
   savedEmpty: document.getElementById("savedEmpty"),
@@ -1225,6 +1343,11 @@ let pages = loadPages();
 let savedCustomMantras = loadCustomMantras();
 let cloudAccountId = null;
 let cloudLoadSequence = 0;
+let streakStore = null;
+let streakScope = null;
+let streakMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let streakCelebrationTimer = null;
+let lastStreakDate = null;
 
 function createBrowserId() {
   if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -1410,6 +1533,256 @@ function storePages() {
 
 function currentAccountUser() {
   return window.MantraProfileState && window.MantraProfileState.user;
+}
+
+function getStreakScope() {
+  const user = currentAccountUser();
+  return user && user.id ? `account-${user.id}` : "local";
+}
+
+function ensureStreakStore() {
+  const scope = getStreakScope();
+  if (streakScope === scope) return Boolean(streakStore);
+  try {
+    streakStore = window.MantraStreak.createStore(window.localStorage, scope);
+    streakScope = scope;
+    return true;
+  } catch (error) {
+    streakStore = null;
+    streakScope = scope;
+    console.error("Could not initialize mantra streak storage.", error);
+    return false;
+  }
+}
+
+function localDateFromKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function streakLocale() {
+  return languages[currentLanguage] || "en-IN";
+}
+
+function formatStreakDate(date, options) {
+  return new Intl.DateTimeFormat(streakLocale(), options).format(date);
+}
+
+function streakDateDescription(date, status, isToday, isMilestone) {
+  const formattedDate = formatStreakDate(date, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  let description = text(status, { date: formattedDate });
+  if (isToday) description += ` · ${text("streakDateToday")}`;
+  if (isMilestone) description += ` · ${text("streakDateMilestone")}`;
+  return description;
+}
+
+function renderStreakWeek(snapshot) {
+  elements.streakWeek.replaceChildren();
+  const todayDate = localDateFromKey(snapshot.today);
+  const start = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - todayDate.getDay());
+  const completed = new Set(snapshot.completedDays);
+  const milestoneDates = new Set(snapshot.milestoneDates);
+
+  for (let offset = 0; offset < 7; offset += 1) {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
+    const key = window.MantraStreak.localDateKey(date);
+    const isComplete = completed.has(key);
+    const isWritten = Boolean(snapshot.dailyCounts[key]);
+    const isToday = key === snapshot.today;
+    const isMilestone = milestoneDates.has(key);
+    const day = document.createElement("div");
+    day.className = "streak-week-day";
+    day.classList.toggle("is-complete", isComplete);
+    day.classList.toggle("is-written", isWritten);
+    day.classList.toggle("is-today", isToday);
+    day.classList.toggle("is-milestone", isMilestone);
+    const status = isComplete ? "streakDateCompleted" : isWritten ? "streakDateWritten" : "streakDateEmpty";
+    day.setAttribute("aria-label", streakDateDescription(date, status, isToday, isMilestone));
+    const weekday = document.createElement("span");
+    weekday.textContent = formatStreakDate(date, { weekday: "short" });
+    const dayNumber = document.createElement("strong");
+    dayNumber.textContent = formatStreakDate(date, { day: "numeric" });
+    const mark = document.createElement("span");
+    mark.className = "streak-day-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = isComplete ? "✓" : isWritten ? "•" : "";
+    day.append(weekday, dayNumber, mark);
+    elements.streakWeek.append(day);
+  }
+}
+
+function renderStreakCalendar(snapshot) {
+  const year = streakMonthCursor.getFullYear();
+  const month = streakMonthCursor.getMonth();
+  const firstDay = new Date(year, month, 1);
+  const monthStartOffset = firstDay.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cellCount = Math.ceil((monthStartOffset + daysInMonth) / 7) * 7;
+  const gridStart = new Date(year, month, 1 - monthStartOffset);
+  const completed = new Set(snapshot.completedDays);
+  const milestoneDates = new Set(snapshot.milestoneDates);
+  const monthKey = `${year}-${String(month + 1).padStart(2, "0")}-`;
+  const writingDays = Object.keys(snapshot.dailyCounts).filter(key => key.startsWith(monthKey)).length;
+
+  elements.streakMonthHeading.textContent = formatStreakDate(firstDay, { month: "long", year: "numeric" });
+  elements.streakMonthSummary.textContent = text("streakMonthWritingDays", { count: writingDays });
+  elements.streakCalendar.replaceChildren();
+
+  const weekdayRow = document.createElement("div");
+  weekdayRow.className = "streak-calendar-row";
+  weekdayRow.setAttribute("role", "row");
+  for (let weekday = 0; weekday < 7; weekday += 1) {
+    const date = new Date(2026, 0, 4 + weekday);
+    const heading = document.createElement("span");
+    heading.className = "streak-calendar-weekday";
+    heading.setAttribute("role", "columnheader");
+    heading.textContent = formatStreakDate(date, { weekday: "short" });
+    weekdayRow.append(heading);
+  }
+  elements.streakCalendar.append(weekdayRow);
+
+  for (let offset = 0; offset < cellCount; offset += 7) {
+    const row = document.createElement("div");
+    row.className = "streak-calendar-row";
+    row.setAttribute("role", "row");
+    for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
+      const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + offset + dayOffset);
+      const key = window.MantraStreak.localDateKey(date);
+      const isComplete = completed.has(key);
+      const isWritten = Boolean(snapshot.dailyCounts[key]);
+      const isToday = key === snapshot.today;
+      const isMilestone = milestoneDates.has(key);
+      const status = isComplete ? "streakDateCompleted" : isWritten ? "streakDateWritten" : "streakDateEmpty";
+      const cell = document.createElement("div");
+      cell.className = "streak-calendar-day";
+      cell.setAttribute("role", "cell");
+      cell.classList.toggle("is-outside", date.getMonth() !== month);
+      cell.classList.toggle("is-complete", isComplete);
+      cell.classList.toggle("is-written", isWritten);
+      cell.classList.toggle("is-today", isToday);
+      cell.classList.toggle("is-milestone", isMilestone);
+      cell.setAttribute("aria-label", streakDateDescription(date, status, isToday, isMilestone));
+      const number = document.createElement("span");
+      number.textContent = formatStreakDate(date, { day: "numeric" });
+      const mark = document.createElement("span");
+      mark.className = "streak-day-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = isComplete ? "✓" : isWritten ? "•" : "";
+      cell.append(number, mark);
+      row.append(cell);
+    }
+    elements.streakCalendar.append(row);
+  }
+}
+
+function streakBadgeText(badge) {
+  const translationKeys = {
+    Bronze: "streakBadgeBronze",
+    Silver: "streakBadgeSilver",
+    Gold: "streakBadgeGold",
+    Sadhana: "streakBadgeSadhana",
+    "Advanced Sadhana": "streakBadgeAdvanced",
+    "Premium Consistency": "streakBadgeConsistency",
+    "Long-term Dedication": "streakBadgeDedication"
+  };
+  return text(translationKeys[badge] || "streakAchievements");
+}
+
+function renderStreakAchievements(snapshot) {
+  const rewardById = new Map(snapshot.rewards.map(reward => [reward.id, reward]));
+  elements.streakAchievementList.replaceChildren();
+  window.MantraStreak.milestones.forEach(milestone => {
+    const reward = rewardById.get(milestone.id);
+    const card = document.createElement("article");
+    card.className = "streak-achievement";
+    card.classList.toggle("is-earned", Boolean(reward));
+    const title = document.createElement("strong");
+    title.textContent = text("streakMilestone", { count: milestone.days });
+    const description = document.createElement("span");
+    description.textContent = milestone.coins
+      ? text("streakCoinReward", { count: milestone.coins })
+      : text("streakBadgeReward", { badge: streakBadgeText(milestone.badge) });
+    const status = document.createElement("span");
+    status.textContent = reward
+      ? `${text("streakEarned")} · ${formatStreakDate(localDateFromKey(reward.date), { dateStyle: "medium" })}`
+      : text("streakNotEarned");
+    card.setAttribute("aria-label", `${title.textContent}: ${description.textContent} · ${status.textContent}`);
+    card.append(title, description, status);
+    elements.streakAchievementList.append(card);
+  });
+}
+
+function renderStreakDashboard() {
+  const today = new Date();
+  const thoughtIndex = Math.floor((
+    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(today.getFullYear(), 0, 1)
+  ) / 86400000) % 3;
+  elements.streakThought.textContent = text(`streakMotivation${thoughtIndex}`);
+  elements.streakThought.lang = currentLanguage === "other" ? "en" : currentLanguage;
+  if (!ensureStreakStore()) {
+    elements.streakCompletionMessage.hidden = false;
+    elements.streakCompletionMessage.textContent = text("streakStorageError");
+    [elements.streakCurrentStat, elements.streakLongestStat, elements.streakTodayStat,
+      elements.streakTotalStat, elements.streakWritingDaysStat, elements.streakCoinsStat]
+      .forEach(node => { node.textContent = "—"; });
+    return;
+  }
+
+  let snapshot;
+  try {
+    snapshot = streakStore.snapshot();
+  } catch (error) {
+    console.error("Could not read mantra streak progress.", error);
+    elements.streakCompletionMessage.hidden = false;
+    elements.streakCompletionMessage.textContent = text("streakStorageError");
+    [elements.streakCurrentStat, elements.streakLongestStat, elements.streakTodayStat,
+      elements.streakTotalStat, elements.streakWritingDaysStat, elements.streakCoinsStat]
+      .forEach(node => { node.textContent = "—"; });
+    return;
+  }
+
+  const todayProgress = Math.min(snapshot.todayCount, window.MantraStreak.DAILY_TARGET);
+  const remaining = Math.max(0, window.MantraStreak.DAILY_TARGET - todayProgress);
+  elements.streakCurrentText.textContent = text("streakCurrentTitle", { count: snapshot.currentStreak });
+  elements.streakCountLabel.textContent = text(
+    snapshot.currentStreak === 1 ? "streakCountOne" : "streakCountLabel",
+    { count: snapshot.currentStreak }
+  );
+  elements.streakProgressText.textContent = text("streakProgressLabel", {
+    count: todayProgress,
+    target: window.MantraStreak.DAILY_TARGET
+  });
+  elements.streakProgressBar.setAttribute("aria-valuenow", String(todayProgress));
+  elements.streakProgressFill.style.width = `${(todayProgress / window.MantraStreak.DAILY_TARGET) * 100}%`;
+  elements.streakRemainingText.textContent = remaining
+    ? text("streakRemaining", { count: remaining })
+    : "";
+  const completedToday = snapshot.completedDays.includes(snapshot.today);
+  elements.streakCompletionMessage.hidden = !completedToday;
+  elements.streakCompletionMessage.textContent = completedToday ? text("streakComplete") : "";
+  elements.streakCurrentStat.textContent = String(snapshot.currentStreak);
+  elements.streakLongestStat.textContent = String(snapshot.longestStreak);
+  elements.streakTodayStat.textContent = `${todayProgress} / ${window.MantraStreak.DAILY_TARGET}`;
+  elements.streakTotalStat.textContent = String(snapshot.totalMantras);
+  elements.streakWritingDaysStat.textContent = String(snapshot.totalWritingDays);
+  elements.streakCoinsStat.textContent = String(snapshot.totalCoinsEarned);
+  renderStreakWeek(snapshot);
+  renderStreakCalendar(snapshot);
+  renderStreakAchievements(snapshot);
+}
+
+function celebrateStreakCompletion(rewards) {
+  elements.streakProgressCard.classList.remove("is-celebrating");
+  void elements.streakProgressCard.offsetWidth;
+  elements.streakProgressCard.classList.add("is-celebrating");
+  if (streakCelebrationTimer) window.clearTimeout(streakCelebrationTimer);
+  streakCelebrationTimer = window.setTimeout(() => {
+    elements.streakProgressCard.classList.remove("is-celebrating");
+  }, 1500);
+  const bonusCoins = rewards.reduce((total, reward) => total + reward.coins, 0);
+  showToast(bonusCoins
+    ? `${text("streakComplete")} +${bonusCoins} ${text("streakCoinsUnit")}`
+    : text("streakComplete"));
 }
 
 function renderAccountDashboard() {
@@ -1649,6 +2022,11 @@ function updateClock() {
   document.getElementById("currentDate").textContent = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(now);
   document.getElementById("currentDay").textContent = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(now);
   document.getElementById("currentTime").textContent = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
+  const dateKey = window.MantraStreak.localDateKey(now);
+  if (dateKey !== lastStreakDate) {
+    lastStreakDate = dateKey;
+    renderStreakDashboard();
+  }
 }
 
 function translateInterface() {
@@ -1676,6 +2054,7 @@ function translateInterface() {
   elements.language.value = currentLanguage;
   renderAccountDashboard();
   updateClock();
+  renderStreakDashboard();
   updateProgress();
   updateVoiceButton();
   window.dispatchEvent(new CustomEvent("mantra:languagechange", {
@@ -1766,9 +2145,20 @@ function makeLines() {
       resizeWritingLine(textarea);
       const page = getActivePage();
       if (!page) return;
+      const lineChanged = String(page.lines[i] || "") !== textarea.value;
       page.lines[i] = textarea.value;
       updateProgress();
-      markPageDirty();
+      const draftStored = markPageDirty();
+      if (!lineChanged || !textarea.value.trim() || !draftStored) return;
+      try {
+        const result = streakStore.recordLine(`${page.id}:${i}`);
+        if (!result.changed) return;
+        renderStreakDashboard();
+        if (result.targetReached) celebrateStreakCompletion(result.rewards);
+      } catch (error) {
+        console.error("Could not save mantra streak progress.", error);
+        showToast(text("streakStorageError"));
+      }
     });
     restrictClipboard(textarea);
     textarea.addEventListener("keydown", event => {
@@ -2127,10 +2517,11 @@ function updateSaveStatus(page) {
 
 function markPageDirty() {
   const page = getActivePage();
-  if (!page) return;
+  if (!page) return false;
   page.isDirty = true;
-  storeDraft(page);
+  const stored = storeDraft(page);
   updateSaveStatus(page);
+  return stored;
 }
 
 function defaultTitle() {
@@ -2527,6 +2918,14 @@ document.addEventListener("click", event => {
     case "clear": clearPage(); break;
     case "save-custom-mantra": saveCustomMantra(); break;
     case "voice": toggleVoiceTyping(); break;
+    case "streak-month-prev":
+      streakMonthCursor = new Date(streakMonthCursor.getFullYear(), streakMonthCursor.getMonth() - 1, 1);
+      renderStreakDashboard();
+      break;
+    case "streak-month-next":
+      streakMonthCursor = new Date(streakMonthCursor.getFullYear(), streakMonthCursor.getMonth() + 1, 1);
+      renderStreakDashboard();
+      break;
   }
 });
 
@@ -2556,18 +2955,33 @@ restrictClipboard(elements.custom);
 elements.savedList.addEventListener("click", handleSavedAction);
 window.addEventListener("mantra:profile-session", event => {
   const user = event.detail && event.detail.user;
+  streakStore = null;
+  streakScope = null;
+  renderStreakDashboard();
   renderAccountDashboard();
   syncAccountPages(user).catch(error => {
     console.error("Could not synchronize the user's saved mantra pages.", error);
     showToast(text("cloudLoadError"));
   });
 });
+window.addEventListener("storage", event => {
+  if (!streakStore || !event.key || !event.key.startsWith(`${streakStore.storageKey}.day.`)) return;
+  try {
+    streakStore.refresh();
+    renderStreakDashboard();
+  } catch (error) {
+    console.error("Could not refresh mantra streak progress from another tab.", error);
+    showToast(text("streakStorageError"));
+  }
+});
 window.addEventListener("mantra:profile-updated", renderAccountDashboard);
 
 renderCustomMantraOptions();
 applyTheme(currentTheme);
 translateInterface();
+ensureStreakStore();
 makeLines();
+renderStreakDashboard();
 renderSavedPages();
 if (new URLSearchParams(window.location.search).get("continue") === "write") {
   window.MantraAuthClient.withSignedInUser(() => {

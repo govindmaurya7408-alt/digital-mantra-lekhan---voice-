@@ -101,6 +101,62 @@
           <p id="dailyThoughtText" lang="hi" dir="auto" aria-live="polite">नियमित अभ्यास और धैर्य से मन को एकाग्र करने में मदद मिलती है।</p>
         </div>
       </article>
+      <section class="streak-dashboard" aria-labelledby="streakDashboardHeading">
+        <div class="streak-heading">
+          <div>
+            <p class="eyebrow" data-i18n="streakEyebrow">YOUR DAILY SADHANA</p>
+            <h2 id="streakDashboardHeading" data-i18n="streakHeading">Daily mantra-writing streak</h2>
+          </div>
+          <p id="streakThought" class="streak-thought" lang="hi" dir="auto"></p>
+        </div>
+        <article class="streak-progress-card" id="streakProgressCard">
+          <span class="streak-flame" aria-hidden="true">🔥</span>
+          <div class="streak-progress-content">
+            <div class="streak-progress-top">
+              <h3 id="streakCurrentText"></h3>
+              <span id="streakCountLabel" class="streak-count-label"></span>
+            </div>
+            <p id="streakProgressText" class="streak-progress-label"></p>
+            <div id="streakProgressBar" class="streak-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+              <span id="streakProgressFill"></span>
+            </div>
+            <p id="streakRemainingText" class="streak-remaining"></p>
+            <p id="streakCompletionMessage" class="streak-completion-message" role="status" aria-live="polite" hidden></p>
+          </div>
+        </article>
+        <div class="streak-stats" aria-label="Streak statistics" data-i18n-aria="streakStatsAria">
+          <article class="streak-stat"><span data-i18n="streakCurrent">Current streak</span><strong id="streakCurrentStat">0</strong></article>
+          <article class="streak-stat"><span data-i18n="streakLongest">Longest streak</span><strong id="streakLongestStat">0</strong></article>
+          <article class="streak-stat"><span data-i18n="streakToday">Today's mantra progress</span><strong id="streakTodayStat">0 / 30</strong></article>
+          <article class="streak-stat"><span data-i18n="streakTotal">Total mantras written</span><strong id="streakTotalStat">0</strong></article>
+          <article class="streak-stat"><span data-i18n="streakWritingDays">Total writing days</span><strong id="streakWritingDaysStat">0</strong></article>
+          <article class="streak-stat"><span data-i18n="streakCoins">Total coins earned</span><strong id="streakCoinsStat">0</strong></article>
+        </div>
+        <div class="streak-calendar-layout">
+          <section class="streak-calendar-card" aria-labelledby="streakWeekHeading">
+            <h3 id="streakWeekHeading" data-i18n="streakWeekHeading">This week</h3>
+            <div id="streakWeek" class="streak-week" role="group" aria-label="Current week" data-i18n-aria="streakWeekAria"></div>
+          </section>
+          <section class="streak-calendar-card" aria-labelledby="streakMonthHeading">
+            <div class="streak-month-heading">
+              <h3 id="streakMonthHeading" aria-live="polite"></h3>
+              <div class="streak-month-controls">
+                <button class="streak-month-button" type="button" data-action="streak-month-prev" aria-label="Previous month" data-i18n-aria="streakPreviousMonth">‹</button>
+                <button class="streak-month-button" type="button" data-action="streak-month-next" aria-label="Next month" data-i18n-aria="streakNextMonth">›</button>
+              </div>
+            </div>
+            <p id="streakMonthSummary" class="streak-month-summary"></p>
+            <div id="streakCalendar" class="streak-calendar" role="grid" aria-labelledby="streakMonthHeading"></div>
+          </section>
+        </div>
+        <section class="streak-achievements" aria-labelledby="streakAchievementsHeading">
+          <div class="streak-achievements-heading">
+            <h3 id="streakAchievementsHeading" data-i18n="streakAchievements">Sadhana milestones</h3>
+            <p data-i18n="streakRewardNote">Milestone rewards are recorded once in this browser.</p>
+          </div>
+          <div id="streakAchievementList" class="streak-achievement-list"></div>
+        </section>
+      </section>
       <div class="home-bottom">
         <div class="welcome-card">
           <span class="card-icon" aria-hidden="true">✧</span>
@@ -301,6 +357,7 @@
   <script src="auth-client-home.js"></script>
   <script src="profile-client.js"></script>
   <script src="daily-thoughts.js"></script>
+  <script src="streak-system.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

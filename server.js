@@ -17,6 +17,7 @@ const files = {
   "/auth-client-home.js": { name: "auth-client-home.js", type: "text/javascript; charset=utf-8" },
   "/profile-client.js": { name: "profile-client.js", type: "text/javascript; charset=utf-8" },
   "/daily-thoughts.js": { name: "daily-thoughts.js", type: "text/javascript; charset=utf-8" },
+  "/streak-system.js": { name: "streak-system.js", type: "text/javascript; charset=utf-8" },
   "/auth-page.js": { name: "auth-page.js", type: "text/javascript; charset=utf-8" },
   "/privacy.html": { name: "privacy.html", type: "text/html; charset=utf-8" },
   "/script.js": { name: "script (1).js", type: "text/javascript; charset=utf-8" },

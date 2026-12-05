@@ -22,3 +22,11 @@
    Local startup reads `.env` using Node.js 22.9 or later. The file is ignored by Git. Existing process environment variables take precedence.
 
 The browser receives only the public anon/publishable key. Supabase Auth handles passwords and sessions; profile rows are created by the database trigger. Profiles and saved mantra pages are protected by RLS, so each signed-in user can access only their own rows. Unfinished drafts remain in browser storage.
+
+## Streak data and rewards
+
+The streak dashboard is browser-local. Versioned keys under `mantraLekhan.streak.v2.*` keep signed-in users' ledgers separated by account ID in that browser; signed-out use has a separate local ledger. Dates use the device's local calendar. The ledger records a line the first time a non-empty writing line is entered and its draft is saved for that page line on that local date, and it does not backfill older saved pages. Data is not synchronized to Supabase or other devices and can be edited or cleared by anyone with access to that browser profile.
+
+This project currently has no coins wallet or unlock-card implementation. Streak coin bonuses and milestone achievements are therefore recorded and shown in the streak dashboard only; they do not alter any existing balance or unlock state.
+
+For cross-device synchronization or tamper-resistant rewards, add per-user streak activity and reward-ledger tables plus a transactional, authenticated Supabase RPC that validates calendar dates, line-event idempotency, streak progression, and one-time milestone claims server-side. Keep direct client writes to those tables disabled with RLS; the current local ledger is not suitable for real-value rewards.
