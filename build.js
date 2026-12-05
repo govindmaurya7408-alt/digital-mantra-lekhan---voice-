@@ -18,6 +18,7 @@ const files = [
   { source: "auth-page.js", output: "auth-page.js" },
   { source: "script (1).js", output: "script.js" },
   { source: "style.css", output: "style.css" },
+  { source: "mantra-lekhan-logo.png", output: "mantra-lekhan-logo.png" },
   { source: "privacy.html", output: "privacy.html" }
 ];
 

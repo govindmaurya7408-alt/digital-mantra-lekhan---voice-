@@ -21,7 +21,8 @@ const files = {
   "/auth-page.js": { name: "auth-page.js", type: "text/javascript; charset=utf-8" },
   "/privacy.html": { name: "privacy.html", type: "text/html; charset=utf-8" },
   "/script.js": { name: "script (1).js", type: "text/javascript; charset=utf-8" },
-  "/style.css": { name: "style.css", type: "text/css; charset=utf-8" }
+  "/style.css": { name: "style.css", type: "text/css; charset=utf-8" },
+  "/mantra-lekhan-logo.png": { name: "mantra-lekhan-logo.png", type: "image/png" }
 };
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
