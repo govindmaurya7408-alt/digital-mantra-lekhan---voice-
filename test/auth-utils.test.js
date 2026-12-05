@@ -228,7 +228,10 @@ test("public leaderboard exposes only opted-in ranking data from private server 
 test("leaderboard page includes public navigation, opt-in, search, and pagination controls", () => {
   const html = fs.readFileSync(require.resolve("../index (1).html"), "utf8");
   const script = fs.readFileSync(require.resolve("../script (1).js"), "utf8");
+  const titleValues = Array.from(script.matchAll(/leaderboardTitle:\s*"([^"]+)"/g), match => match[1]);
 
+  assert.deepEqual(titleValues, ["Leaderboard", "लीडरबोर्ड"]);
+  assert.doesNotMatch(`${html}\n${script}`, /global|वैश्विक/i);
   assert.match(html, /data-view="leaderboard"[^>]*data-i18n="leaderboardNav"/);
   assert.match(html, /id="leaderboardView"/);
   assert.match(html, /id="leaderboardSearch"[^>]*type="search"/);
