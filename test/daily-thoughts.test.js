@@ -89,3 +89,21 @@ test("unknown languages use complete fallback copy and never return missing thou
   assert.equal(typeof localized.thought, "string");
   assert.ok(localized.thought.trim());
 });
+
+test("the screenshot thought is translated for every selector language", () => {
+  const sourceThought = "अपनी गति से लिखें; सच्चा अभ्यास तुलना नहीं करता।";
+  const date = new Date(2026, 11, 5, 12);
+
+  assert.equal(getThoughtForDate(date), sourceThought);
+  for (const language of Object.keys(sectionTranslations)) {
+    const localized = getLocalizedContent(date, language);
+    if (language === "hi") {
+      assert.equal(localized.thought, sourceThought);
+      assert.equal(localized.thoughtLanguage, "hi");
+    } else {
+      assert.notEqual(localized.thought, sourceThought, `${language} thought`);
+      assert.equal(localized.thoughtLanguage, language === "other" ? "en" : language);
+      assert.ok(thoughtTranslationsByLanguage[language][sourceThought]);
+    }
+  }
+});
