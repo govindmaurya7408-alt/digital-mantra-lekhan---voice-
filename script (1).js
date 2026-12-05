@@ -2888,20 +2888,10 @@ function showView(name) {
   Object.entries(elements.views).forEach(([viewName, node]) => node.classList.toggle("hidden", viewName !== name));
   document.querySelectorAll(".nav-link[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
   if (name === "saved") renderSavedPages();
-  if (name === "writer") resizeWritingLines();
   if (name === "leaderboard") {
     loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function resizeWritingLine(textarea) {
-  textarea.style.height = "auto";
-  textarea.style.height = `${textarea.scrollHeight}px`;
-}
-
-function resizeWritingLines() {
-  elements.lines.querySelectorAll("textarea").forEach(resizeWritingLine);
 }
 
 function makeLines() {
@@ -2915,6 +2905,7 @@ function makeLines() {
     number.setAttribute("aria-hidden", "true");
     const textarea = document.createElement("textarea");
     textarea.rows = 1;
+    textarea.wrap = "off";
     textarea.maxLength = 500;
     textarea.dataset.line = String(i);
     textarea.setAttribute("aria-label", text("lineAria", { line: i + 1, total: TOTAL_LINES }));
@@ -2932,7 +2923,6 @@ function makeLines() {
       }
     });
     textarea.addEventListener("input", () => {
-      resizeWritingLine(textarea);
       const page = getActivePage();
       if (!page) return;
       const lineChanged = String(page.lines[i] || "") !== textarea.value;
@@ -2952,7 +2942,7 @@ function makeLines() {
     });
     restrictClipboard(textarea);
     textarea.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey) {
+      if (event.key === "Enter") {
         event.preventDefault();
         const nextField = elements.lines.querySelectorAll("textarea")[i + 1];
         if (nextField) nextField.focus();
@@ -3404,7 +3394,6 @@ function renderPage(page) {
   elements.customWrap.classList.toggle("hidden", elements.mantra.value !== "custom");
   elements.lines.querySelectorAll("textarea").forEach((textarea, index) => {
     textarea.value = page.lines[index] || "";
-    resizeWritingLine(textarea);
   });
   elements.language.value = page.language || currentLanguage;
   currentLanguage = page.language || currentLanguage;
@@ -3605,7 +3594,6 @@ function clearPage() {
   page.lines = Array(TOTAL_LINES).fill("");
   elements.lines.querySelectorAll("textarea").forEach(field => {
     field.value = "";
-    resizeWritingLine(field);
   });
   updateProgress();
   if (hadContent) markPageDirty();
@@ -3768,7 +3756,6 @@ elements.leaderboardSearch.addEventListener("input", () => {
     loadLeaderboardSnapshot({ search, offset: 0 });
   }, 250);
 });
-window.addEventListener("resize", resizeWritingLines);
 elements.themeToggle.addEventListener("click", toggleTheme);
 elements.title.addEventListener("input", () => {
   elements.title.setCustomValidity("");

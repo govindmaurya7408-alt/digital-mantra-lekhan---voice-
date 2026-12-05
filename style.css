@@ -166,9 +166,9 @@ h1, h2, p { margin-top: 0; }
 .progress-track { width: min(180px, 32%); height: 5px; overflow: hidden; border-radius: 5px; background: #eee5d6; }
 .progress-track span { display: block; height: 100%; width: 0; border-radius: inherit; background: #bd8644; transition: width .2s ease; }
 .notebook-paper { padding: 4px 18px 12px; border: 1px solid #eadcc3; border-radius: 10px; background-color: var(--paper); background-image: linear-gradient(to bottom, transparent calc(100% - 1px), #eadfcf calc(100% - 1px)); background-size: 100% 62px; box-shadow: 0 4px 18px rgba(89,67,35,.035); }
-.writing-row { position: relative; display: grid; grid-template-columns: 42px 1fr; align-items: end; min-height: 62px; }
-.line-number { padding: 0 10px 12px 0; color: #c0aa86; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
-.writing-row textarea { width: 100%; height: 50px; min-height: 50px; align-self: end; overflow: hidden; resize: none; border: 0; border-radius: 0; outline: 0; padding: 8px 8px 9px; color: #42392e; background: transparent; font-family: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Oriya", "Noto Sans Gurmukhi", "Noto Naskh Arabic", system-ui, sans-serif; font-size: 19px; line-height: 1.5; caret-color: var(--saffron-dark); }
+.writing-row { position: relative; display: grid; grid-template-columns: 42px 1fr; align-items: center; height: 62px; }
+.line-number { padding: 0 10px 0 0; color: #c0aa86; font-size: 11px; text-align: right; font-variant-numeric: tabular-nums; }
+.writing-row textarea { width: 100%; height: 50px; min-height: 50px; align-self: center; overflow-x: auto; overflow-y: hidden; white-space: pre; resize: none; border: 0; border-radius: 0; outline: 0; padding: 8px 8px 9px; color: #42392e; background: transparent; font-family: "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Oriya", "Noto Sans Gurmukhi", "Noto Naskh Arabic", system-ui, sans-serif; font-size: 19px; line-height: 1.5; caret-color: var(--saffron-dark); }
 .writing-row textarea, #customMantra { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .writing-row textarea:focus { background: rgba(249,242,228,.45); }
 .writing-row textarea::placeholder { color: #d4c6ad; font-size: 13px; }
@@ -272,9 +272,9 @@ footer a { color: var(--saffron-dark); }
   .voice-controls { align-items: flex-start; flex-direction: column; }
   .reference-card { padding: 15px 12px; }
   .notebook-paper { padding: 2px 8px 9px; background-size: 100% 58px; }
-  .writing-row { grid-template-columns: 30px 1fr; min-height: 58px; }
+  .writing-row { grid-template-columns: 30px 1fr; height: 58px; }
   .writing-row textarea { height: 47px; min-height: 47px; padding-left: 5px; font-size: 17px; }
-  .line-number { padding-right: 7px; padding-bottom: 11px; }
+  .line-number { padding-right: 7px; padding-bottom: 0; }
   .editor-actions { align-items: flex-start; flex-direction: column; }
   .action-group { width: 100%; }
   .action-group button { flex: 1; }
