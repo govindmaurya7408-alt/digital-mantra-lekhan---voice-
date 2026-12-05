@@ -487,7 +487,10 @@
     if (entries.length !== keys.length) {
       throw new Error(`Authentication translations for ${language} do not match the key list.`);
     }
-    result[language] = Object.fromEntries(keys.map((key, index) => [key, entries[index]]));
+    const dictionary = Object.fromEntries(keys.map((key, index) => [key, entries[index]]));
+    const brandName = (dictionary.titleLogin || "").split(" | ").pop();
+    dictionary.brandName = brandName || "Digital Mantra Lekhan";
+    result[language] = dictionary;
   }
   return result;
 }));
