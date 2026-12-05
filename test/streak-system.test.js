@@ -63,6 +63,24 @@ test("the fifth distinct mantra completes the target while extra mantras remain 
   assert.deepEqual(refreshed.snapshot(today).completedDays, ["2026-01-03"]);
 });
 
+test("repeating the same mantra on five separate lines completes the daily target", () => {
+  const store = createStore(createMemoryStorage(), "repeated-mantra-user");
+  const today = new Date(2026, 0, 3, 10);
+  const mantra = "ॐ नमः शिवाय";
+  const lines = Array.from({ length: DAILY_TARGET }, (_, index) => ({
+    text: mantra,
+    id: `page-1:${index}`
+  }));
+  let result;
+
+  for (const line of lines) result = store.recordLine(line.id, today);
+
+  assert.equal(lines.every(line => line.text === mantra), true);
+  assert.equal(result.targetReached, true);
+  assert.equal(result.snapshot.todayCount, DAILY_TARGET);
+  assert.equal(result.snapshot.currentStreak, 1);
+});
+
 test("legacy five-mantra days migrate into the new streak target", () => {
   const storage = createMemoryStorage();
   const store = createStore(storage, "legacy-target");
