@@ -1,6 +1,6 @@
 # Supabase setup
 
-1. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql). It creates the profile table and signup trigger, plus the per-user RLS policies for profiles and saved mantra pages. If the profile setup was already run, run the updated script again to add the saved-pages table and its policies.
+1. In the Supabase SQL Editor, run [`supabase/schema.sql`](./supabase/schema.sql). It creates the profile table and signup trigger, plus per-user RLS policies for profiles, saved mantra pages, and custom mantras. If Supabase was already configured, run the updated script again to add the custom-mantra table and its policies.
 2. Enable the Email provider in **Authentication → Providers**. In **Authentication → URL Configuration**, set the production Site URL and allow these redirect paths:
    - `https://your-domain/index.html?view=dashboard` for signup confirmation
    - `https://your-domain/index.html?continue=write` when signup starts from a writing action
@@ -21,7 +21,7 @@
 
    Local startup reads `.env` using Node.js 22.9 or later. The file is ignored by Git. Existing process environment variables take precedence.
 
-The browser receives only the public anon/publishable key. Supabase Auth handles passwords and sessions; profile rows are created by the database trigger. Profiles and saved mantra pages are protected by RLS, so each signed-in user can access only their own rows. Unfinished drafts remain in browser storage.
+The browser receives only the public anon/publishable key. Supabase Auth handles passwords and sessions; profile rows are created by the database trigger. Profiles, saved mantra pages, and custom mantra lists are protected by RLS, so each signed-in user can access only their own rows. Unfinished drafts remain in browser storage.
 
 ## Streak data and rewards
 

@@ -77,6 +77,8 @@ test("home page keeps only the header language selector", () => {
 test("privacy notice defaults to Hindi and follows the saved language", () => {
   const html = fs.readFileSync(require.resolve("../privacy.html"), "utf8");
   assert.match(html, /<html lang="hi">/);
+  assert.match(html, /Saved mantra pages and custom mantras are stored in your Supabase account/i);
+  assert.match(html, /कस्टम मंत्र आपके Supabase खाते में सुरक्षित रहते हैं/);
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
   function renderPrivacy(savedLanguage, search = "") {
@@ -163,6 +165,30 @@ test("saved mantra records are validated and isolated with row-level security", 
     assert.match(schema, new RegExp(`on public\\.mantra_pages for ${operation}`, "i"));
   }
   assert.match(schema, /auth\.uid\(\)\) = user_id/i);
+});
+
+test("only four built-in mantras are public and custom mantras are account-scoped", () => {
+  const html = fs.readFileSync(require.resolve("../index (1).html"), "utf8");
+  const script = fs.readFileSync(require.resolve("../script (1).js"), "utf8");
+  const schema = fs.readFileSync(require.resolve("../supabase/schema.sql"), "utf8");
+  const picker = html.match(/<select id="mantraSelect">([\s\S]*?)<\/select>/);
+  assert.ok(picker, "mantra picker exists");
+  const options = [...picker[1].matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(
+    options.filter(value => value !== "custom"),
+    ["gayatri", "mahamrityunjaya", "shiva", "harekrishna"]
+  );
+  assert.equal(options.filter(value => value === "custom").length, 1);
+
+  assert.match(script, /\.from\("custom_mantras"\)\s*\.select\("mantra"\)\s*\.eq\("user_id", user\.id\)/);
+  assert.match(script, /\.from\("custom_mantras"\)\s*\.insert\(\{\s*user_id: user\.id,\s*mantra\s*\}\)/);
+  assert.doesNotMatch(script, /CUSTOM_MANTRAS_STORAGE_PREFIX|storageKeys\.customMantras/);
+
+  assert.match(schema, /create table if not exists public\.custom_mantras/i);
+  assert.match(schema, /primary key\s*\(user_id,\s*mantra\)/i);
+  assert.match(schema, /alter table public\.custom_mantras enable row level security/i);
+  assert.match(schema, /on public\.custom_mantras for select[\s\S]*?auth\.uid\(\)\) = user_id/i);
+  assert.match(schema, /on public\.custom_mantras for insert[\s\S]*?auth\.uid\(\)\) = user_id/i);
 });
 
 test("auth client requests the Vercel config route and explains an HTML 404", async () => {

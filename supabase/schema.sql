@@ -73,6 +73,29 @@ create policy "Users can delete their own mantra pages"
 
 grant select, insert, update, delete on public.mantra_pages to authenticated;
 
+create table if not exists public.custom_mantras (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  mantra text not null check (length(btrim(mantra)) between 1 and 500),
+  created_at timestamptz not null default now(),
+  primary key (user_id, mantra)
+);
+
+alter table public.custom_mantras enable row level security;
+
+drop policy if exists "Users can read their own custom mantras" on public.custom_mantras;
+create policy "Users can read their own custom mantras"
+  on public.custom_mantras for select
+  to authenticated
+  using ((select auth.uid()) = user_id);
+
+drop policy if exists "Users can create their own custom mantras" on public.custom_mantras;
+create policy "Users can create their own custom mantras"
+  on public.custom_mantras for insert
+  to authenticated
+  with check ((select auth.uid()) = user_id);
+
+grant select, insert on public.custom_mantras to authenticated;
+
 create or replace function public.create_profile_for_new_user()
 returns trigger
 language plpgsql

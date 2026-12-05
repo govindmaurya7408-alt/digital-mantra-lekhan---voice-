@@ -2,7 +2,6 @@
 
 const BROWSER_ID_KEY = "mantraLekhan.browserId.v1";
 const PAGES_STORAGE_PREFIX = "mantraLekhan.pages.v1";
-const CUSTOM_MANTRAS_STORAGE_PREFIX = "mantraLekhan.customMantras.v1";
 const DRAFT_STORAGE_PREFIX = "mantraLekhan.draft.v1";
 const LANGUAGE_KEY = "mantraLekhan.language.v1";
 const THEME_KEY = "mantraLekhan.theme.v1";
@@ -28,6 +27,9 @@ const translations = {
     customMantraLabel: "आपका मंत्र", saveCustomMantra: "मंत्र सहेजें",
     customMantraRequired: "पहले अपना मंत्र लिखें।", customMantraAlreadySaved: "यह मंत्र पहले से सहेजा गया है।",
     customMantraSaved: "मंत्र सहेज दिया गया। अब इसे मंत्र सूची से चुन सकते हैं।", referenceMantra: "संदर्भ मंत्र",
+    customMantraLoginRequired: "अपना मंत्र सहेजने के लिए पहले अपने खाते में लॉग इन करें।",
+    customMantraLoadError: "आपके खाते के मंत्र लोड नहीं हो सके। Supabase सेटअप जाँचकर फिर कोशिश करें।",
+    customMantraSaveError: "मंत्र आपके खाते में सहेजा नहीं जा सका। कृपया फिर कोशिश करें।",
     manualMessage: "श्रद्धा से मंत्र लिखें या बोलकर लिखें।", voiceStart: "बोलकर लिखें", voiceStop: "रोकें",
     voiceListening: "सुन रहा है…", voiceRequesting: "माइक्रोफ़ोन अनुमति की प्रतीक्षा…",
     micActive: "माइक्रोफ़ोन चालू है — बोलें",
@@ -52,8 +54,8 @@ const translations = {
     emptyTitle: "एक नया पृष्ठ आपका इंतज़ार कर रहा है", emptyDescription: "आपके सहेजे पृष्ठ यहाँ दिखेंगे। अपना संग्रह शुरू करने के लिए लिखना शुरू करें।",
     aboutEyebrow: "एक सरल डिजिटल अभ्यास", aboutHeading: "इस पुस्तिका के बारे में",
     aboutCopy: "डिजिटल मंत्र लेखन एक सरल, शांत स्थान है जहाँ आप मंत्र को एक-एक पंक्ति में लिख सकते हैं। हर पृष्ठ में एक संदर्भ मंत्र और ठीक 30 क्रमांकित पंक्तियाँ हैं।",
-    privacyHeading: "आपके पृष्ठ इसी डिवाइस पर रहते हैं",
-    privacyCopy: "पृष्ठ और प्रगति इस ब्राउज़र के लोकल स्टोरेज में रखे जाते हैं; वे सर्वर पर अपलोड नहीं होते। आवाज़ की पहचान आपके ब्राउज़र की स्पीच सेवा से प्रोसेस हो सकती है। साइट डेटा साफ़ करने या दूसरा ब्राउज़र/डिवाइस इस्तेमाल करने पर डेटा मिट सकता है।",
+    privacyHeading: "पृष्ठ और मंत्रों की गोपनीयता",
+    privacyCopy: "लॉग इन करने पर सहेजे पृष्ठ और कस्टम मंत्र आपके खाते में सुरक्षित रहते हैं और दूसरे खातों से साझा नहीं होते। बिना लॉग इन के लिखे पृष्ठ और ड्राफ़्ट इसी ब्राउज़र में रहते हैं। आवाज़ की पहचान आपके ब्राउज़र की स्पीच सेवा से प्रोसेस हो सकती है। साइट डेटा साफ़ करने पर स्थानीय डेटा मिट सकता है।",
     storageLimit: "एक ही ब्राउज़र प्रोफ़ाइल इस्तेमाल करने वाले लोग समान पृष्ठ देख सकते हैं। लोकल स्टोरेज पासवर्ड-सुरक्षित नहीं है।",
     voicePrivacyNote: "आवाज़ की पहचान ब्राउज़र की सेवा से हो सकती है; ब्राउज़र की अनुमति सूचना देखें।",
     restrictionsHeading: "एक विनम्र सूचना",
@@ -1015,6 +1017,9 @@ const translationCompletions = {
     customMantraRequired: "Enter a custom mantra first.",
     customMantraAlreadySaved: "This mantra is already saved.",
     customMantraSaved: "Mantra saved. You can select it from the mantra list.",
+    customMantraLoginRequired: "Sign in to save a custom mantra to your account.",
+    customMantraLoadError: "Your account's custom mantras could not be loaded. Check Supabase setup and try again.",
+    customMantraSaveError: "Could not save this mantra to your account. Please try again.",
     referenceMantra: "REFERENCE MANTRA",
     manualMessage: "Write or speak your mantra with devotion.", voiceStart: "Write by speaking", voiceStop: "Stop listening",
     voiceListening: "Listening…", voiceRequesting: "Waiting for microphone permission…",
@@ -1038,7 +1043,8 @@ const translationCompletions = {
     yourPractice: "YOUR PRACTICE", savedHeading: "My Saved Pages", newPage: "Start a New Page",
     savedIntro: "Return to a page, continue writing, or keep a record of your practice.",
     emptyTitle: "A fresh page awaits", emptyDescription: "Your saved pages will appear here. Start writing to begin your collection.",
-    aboutHeading: "About this notebook", privacyHeading: "Your pages stay on this device",
+    aboutHeading: "About this notebook", privacyHeading: "Page and mantra privacy",
+    privacyCopy: "When you are signed in, saved pages and custom mantras are stored in your account and are not shared with other accounts. Pages and drafts created while signed out remain in this browser. Voice recognition may be processed by your browser's speech service. Clearing site data may erase local data.",
     restrictionsHeading: "A gentle reminder", aboutClosing: "May your practice bring you a moment of calm.",
     otherLanguage: "Other (English interface)", progressText: "{done} of {total} lines completed",
     footer: "A quiet space for your daily practice"
@@ -1340,7 +1346,10 @@ let voiceTargetIndex = 0;
 let lastFocusedLineIndex = 0;
 const storageKeys = initializeStorageKeys();
 let pages = loadPages();
-let savedCustomMantras = loadCustomMantras();
+let savedCustomMantras = [];
+let customMantraAccountId = null;
+let customMantraLoadSequence = 0;
+let customMantrasLoadedForAccount = false;
 let cloudAccountId = null;
 let cloudLoadSequence = 0;
 let streakStore = null;
@@ -1376,11 +1385,9 @@ function initializeStorageKeys() {
 
     const keys = {
       pages: `${PAGES_STORAGE_PREFIX}.${browserId}`,
-      customMantras: `${CUSTOM_MANTRAS_STORAGE_PREFIX}.${browserId}`,
       draft: `${DRAFT_STORAGE_PREFIX}.${browserId}`
     };
     migrateLegacyStorage(PAGES_STORAGE_PREFIX, keys.pages);
-    migrateLegacyStorage(CUSTOM_MANTRAS_STORAGE_PREFIX, keys.customMantras);
     return keys;
   } catch (error) {
     console.error("Could not initialize browser-specific storage.", error);
@@ -1456,20 +1463,6 @@ function loadDraft() {
     console.error("Could not load the local mantra draft.", error);
     window.setTimeout(() => showToast(text("loadError")), 0);
     return null;
-  }
-}
-
-function loadCustomMantras() {
-  if (!storageKeys) return [];
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKeys.customMantras) || "[]");
-    if (!Array.isArray(stored)) throw new Error("Saved custom mantra data has an unexpected format.");
-    return stored.filter(mantra => typeof mantra === "string" && mantra.trim() && mantra.length <= 500)
-      .map(mantra => mantra.trim());
-  } catch (error) {
-    console.error("Could not load saved custom mantras.", error);
-    window.setTimeout(() => showToast(text("loadError")), 0);
-    return [];
   }
 }
 
@@ -1940,15 +1933,37 @@ function storeDraft(page) {
   }
 }
 
-function storeCustomMantras() {
+async function syncCustomMantras(user) {
+  const sequence = ++customMantraLoadSequence;
+  customMantraAccountId = user ? user.id : null;
+  customMantrasLoadedForAccount = false;
+  savedCustomMantras = [];
+  renderCustomMantraOptions();
+  if (!user) return;
+
   try {
-    if (!storageKeys) throw new Error("Browser-specific storage is unavailable.");
-    localStorage.setItem(storageKeys.customMantras, JSON.stringify(savedCustomMantras));
-    return true;
+    const client = await getAccountClient();
+    const { data, error } = await client
+      .from("custom_mantras")
+      .select("mantra")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    if (sequence !== customMantraLoadSequence || customMantraAccountId !== user.id) return;
+    if (!Array.isArray(data) || data.some(record => !record
+      || typeof record.mantra !== "string"
+      || !record.mantra.trim()
+      || record.mantra.length > 500)) {
+      throw new Error("Saved custom mantra data has an unexpected format.");
+    }
+
+    savedCustomMantras = data.map(record => record.mantra.trim());
+    customMantrasLoadedForAccount = true;
+    renderCustomMantraOptions();
   } catch (error) {
-    console.error("Could not save custom mantras.", error);
-    showToast(text("storageError"));
-    return false;
+    if (sequence !== customMantraLoadSequence || customMantraAccountId !== user.id) return;
+    console.error("Could not load the user's custom mantras.", error);
+    showToast(text("customMantraLoadError"));
   }
 }
 
@@ -1965,24 +1980,55 @@ function renderCustomMantraOptions() {
   });
 }
 
-function saveCustomMantra() {
+async function saveCustomMantra() {
   const mantra = elements.custom.value.trim();
   if (!mantra) {
     showToast(text("customMantraRequired"));
     elements.custom.focus();
     return;
   }
+  const profileState = window.MantraProfileState;
+  const user = profileState && profileState.user;
+  if (!user) {
+    showToast(text("customMantraLoginRequired"));
+    return;
+  }
+  if (customMantraAccountId !== user.id || !customMantrasLoadedForAccount) {
+    showToast(text("customMantraLoadError"));
+    return;
+  }
   if (savedCustomMantras.includes(mantra)) {
     showToast(text("customMantraAlreadySaved"));
     return;
   }
-  savedCustomMantras.push(mantra);
-  if (!storeCustomMantras()) {
-    savedCustomMantras.pop();
-    return;
+
+  try {
+    const client = await getAccountClient();
+    if (customMantraAccountId !== user.id
+      || !window.MantraProfileState
+      || !window.MantraProfileState.user
+      || window.MantraProfileState.user.id !== user.id) {
+      throw new Error("The signed-in account changed before the custom mantra was saved.");
+    }
+    const { error } = await client
+      .from("custom_mantras")
+      .insert({ user_id: user.id, mantra });
+    if (customMantraAccountId !== user.id
+      || !window.MantraProfileState
+      || !window.MantraProfileState.user
+      || window.MantraProfileState.user.id !== user.id) return;
+    if (error && error.code === "23505") {
+      showToast(text("customMantraAlreadySaved"));
+      return;
+    }
+    if (error) throw error;
+    savedCustomMantras.push(mantra);
+    renderCustomMantraOptions();
+    showToast(text("customMantraSaved"));
+  } catch (error) {
+    console.error("Could not save the user's custom mantra.", error);
+    if (customMantraAccountId === user.id) showToast(text("customMantraSaveError"));
   }
-  renderCustomMantraOptions();
-  showToast(text("customMantraSaved"));
 }
 
 function showToast(message) {
@@ -2959,6 +3005,7 @@ window.addEventListener("mantra:profile-session", event => {
   streakScope = null;
   renderStreakDashboard();
   renderAccountDashboard();
+  syncCustomMantras(user);
   syncAccountPages(user).catch(error => {
     console.error("Could not synchronize the user's saved mantra pages.", error);
     showToast(text("cloudLoadError"));
