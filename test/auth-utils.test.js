@@ -140,7 +140,7 @@ test("authentication page only references available localized strings", () => {
   }
 });
 
-test("account forms expose an Enter submit button", () => {
+test("account forms do not render redundant Enter submit buttons", () => {
   const formCases = [
     { file: "auth.html", ids: ["loginForm", "signupForm", "forgotForm", "resetForm"] },
     { file: "index (1).html", ids: ["profileForm", "profilePasswordForm"] }
@@ -151,7 +151,8 @@ test("account forms expose an Enter submit button", () => {
     for (const id of ids) {
       const form = html.match(new RegExp(`<form id="${id}"[\\s\\S]*?<\\/form>`));
       assert.ok(form, `${id} exists`);
-      assert.match(form[0], /class="quiet-button enter-submit" type="submit">[\s\S]*?Enter<\/button>/);
+      assert.doesNotMatch(form[0], /class="quiet-button enter-submit" type="submit">[\s\S]*?Enter<\/button>/);
+      assert.match(form[0], /class="primary-button[^"]*" type="submit"/);
     }
   }
 });
