@@ -8,6 +8,7 @@ const { calculateAge, normalizeMobile, validateSignup } = require("../auth-utils
 const { isPublicSupabaseKey } = require("../auth-config-utils.js");
 const profileTranslations = require("../profile-i18n.js");
 const authTranslations = require("../auth-i18n.js");
+const leaderboardTranslations = require("../leaderboard-i18n.js");
 
 test("calculateAge respects birthdays and rejects invalid or future dates", () => {
   const today = new Date(2026, 11, 1);
@@ -247,6 +248,50 @@ test("leaderboard page includes public navigation, opt-in, search, and paginatio
   assert.match(script, /\.rpc\("get_leaderboard_snapshot"/);
   assert.match(script, /leaderboardTopEmpty\.hidden = leaderboardState\.loading[\s\S]*?leaderboardState\.error/);
   assert.match(script, /\.update\(\{ leaderboard_opt_in: nextValue \}\)\s*\.eq\("id", user\.id\)/);
+});
+
+test("leaderboard UI copy is complete for every language in the selector", () => {
+  const html = fs.readFileSync(require.resolve("../index (1).html"), "utf8");
+  const script = fs.readFileSync(require.resolve("../script (1).js"), "utf8");
+  const languageSelect = html.match(/<select id="languageSelect"[\s\S]*?<\/select>/);
+  assert.ok(languageSelect, "Expected the language selector");
+  const selectorCodes = Array.from(languageSelect[0].matchAll(/<option value="([a-z]+)"/g), match => match[1]);
+  const localizedCodes = selectorCodes.filter(code => !["en", "hi", "other"].includes(code));
+  const requiredKeys = [
+    "leaderboardNav", "leaderboardEyebrow", "leaderboardTitle", "leaderboardSubtitle",
+    "leaderboardRefresh", "leaderboardTopHeading", "leaderboardTopEmpty",
+    "leaderboardPersonalEyebrow", "leaderboardPersonalTitle", "leaderboardPersonalPrompt",
+    "leaderboardPersonalSignIn", "leaderboardPersonalHidden", "leaderboardPersonalMissing",
+    "leaderboardOptIn", "leaderboardOptOut", "leaderboardOptedIn", "leaderboardOptedOut",
+    "leaderboardOptError", "leaderboardSignIn", "leaderboardFindMe", "leaderboardSearchMismatch",
+    "leaderboardSearchLabel", "leaderboardSearchPlaceholder", "leaderboardClearSearch",
+    "leaderboardLoading", "leaderboardError", "leaderboardTableAria", "leaderboardRank",
+    "leaderboardName", "leaderboardMantras", "leaderboardCoins", "leaderboardBadge",
+    "leaderboardNoResults", "leaderboardNoResultsDescription", "leaderboardNoParticipants",
+    "leaderboardLoadMore", "leaderboardSavedDataNote", "leaderboardYouLabel", "leaderboardGold",
+    "leaderboardSilver", "leaderboardBronze", "leaderboardParticipant", "leaderboardRankLabel",
+    "leaderboardNameLabel", "leaderboardMantraLabel", "leaderboardCoinLabel",
+    "leaderboardResultCount"
+  ];
+
+  assert.deepEqual(localizedCodes.sort(), Object.keys(leaderboardTranslations).sort());
+  for (const language of localizedCodes) {
+    for (const key of requiredKeys) {
+      assert.equal(typeof leaderboardTranslations[language][key], "string", `${language}.${key}`);
+      assert.ok(leaderboardTranslations[language][key].trim(), `${language}.${key} is empty`);
+    }
+  }
+  for (const language of ["en", "hi"]) {
+    const block = script.match(new RegExp(`Object\\.assign\\(translations\\.${language},\\s*\\{([\\s\\S]*?)\\n\\}\\);`));
+    assert.ok(block, `Expected base ${language} leaderboard translations`);
+    const keys = new Set(Array.from(block[1].matchAll(/^\s*(leaderboard\w+):/gm), match => match[1]));
+    for (const key of requiredKeys) assert.ok(keys.has(key), `${language}.${key}`);
+  }
+  assert.match(script, /const dictionary = translations\[currentLanguage\] \|\| translations\.en/);
+  for (const language of localizedCodes) {
+    assert.match(leaderboardTranslations[language].leaderboardRankLabel, /\{rank\}/);
+    assert.match(leaderboardTranslations[language].leaderboardResultCount, /\{count\}/);
+  }
 });
 
 test("auth client requests the Vercel config route and explains an HTML 404", async () => {

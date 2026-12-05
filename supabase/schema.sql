@@ -14,6 +14,32 @@ create table if not exists public.profiles (
 alter table public.profiles
   add column if not exists leaderboard_opt_in boolean not null default false;
 
+alter table public.profiles
+  add column if not exists preferred_timezone text;
+
+create or replace function public.validate_profile_preferred_timezone()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.preferred_timezone is not null and not exists (
+    select 1
+    from pg_catalog.pg_timezone_names as timezones
+    where timezones.name = new.preferred_timezone
+  ) then
+    raise exception 'preferred_timezone must be a valid IANA timezone'
+      using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_validate_preferred_timezone on public.profiles;
+create trigger profiles_validate_preferred_timezone
+  before insert or update of preferred_timezone on public.profiles
+  for each row execute function public.validate_profile_preferred_timezone();
+
 alter table public.profiles enable row level security;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
@@ -47,6 +73,32 @@ create table if not exists public.mantra_pages (
   updated_at timestamptz not null default now(),
   primary key (user_id, id)
 );
+
+alter table public.mantra_pages
+  add column if not exists local_timezone text;
+
+create or replace function public.validate_mantra_page_local_timezone()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.local_timezone is not null and not exists (
+    select 1
+    from pg_catalog.pg_timezone_names as timezones
+    where timezones.name = new.local_timezone
+  ) then
+    raise exception 'local_timezone must be a valid IANA timezone'
+      using errcode = '22023';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists mantra_pages_validate_local_timezone on public.mantra_pages;
+create trigger mantra_pages_validate_local_timezone
+  before insert or update of local_timezone on public.mantra_pages
+  for each row execute function public.validate_mantra_page_local_timezone();
 
 alter table public.mantra_pages enable row level security;
 
@@ -166,6 +218,7 @@ set search_path = ''
 as $$
 declare
   v_event_date date := current_date;
+  v_timezone text;
   v_inserted integer;
   v_line_count integer;
   v_completed boolean;
@@ -173,6 +226,17 @@ declare
   v_reward_id text;
   v_coins integer;
 begin
+  select coalesce(profile.preferred_timezone, page.local_timezone)
+  into v_timezone
+  from public.profiles as profile
+  left join public.mantra_pages as page
+    on page.user_id = profile.id
+   and page.id = p_page_id
+  where profile.id = p_user_id;
+  if v_timezone is not null then
+    v_event_date := pg_catalog.timezone(v_timezone, pg_catalog.now())::date;
+  end if;
+
   insert into public.leaderboard_line_events (user_id, event_date, page_id, line_index)
   values (p_user_id, v_event_date, p_page_id, p_line_index)
   on conflict do nothing;

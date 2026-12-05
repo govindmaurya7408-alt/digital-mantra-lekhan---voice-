@@ -1,10 +1,12 @@
 "use strict";
 
 (function (root, factory) {
-  const api = factory();
+  const localTime = root && root.MantraLocalTime
+    || (typeof require === "function" ? require("./local-time.js") : null);
+  const api = factory(localTime);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (root) root.MantraStreak = api;
-}(typeof window === "undefined" ? globalThis : window, function () {
+}(typeof window === "undefined" ? globalThis : window, function (localTime) {
   const STORAGE_PREFIX = "mantraLekhan.streak.v2";
   const DAILY_TARGET = 30;
   const milestones = [
@@ -18,10 +20,11 @@
     { days: 1008, coins: 0, id: "dedication-1008", badge: "Long-term Dedication" }
   ];
 
-  function localDateKey(date) {
+  function localDateKey(date, timeZone) {
     if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
       throw new TypeError("A valid local date is required.");
     }
+    if (timeZone) return localTime.localDateKey(date, timeZone);
     return [
       String(date.getFullYear()).padStart(4, "0"),
       String(date.getMonth() + 1).padStart(2, "0"),
@@ -59,13 +62,17 @@
     return day;
   }
 
-  function createStore(storage, scope, clock = () => new Date()) {
+  function createStore(storage, scope, clock = () => new Date(), timeZone = () => null) {
     if (!storage || typeof storage.getItem !== "function" || typeof storage.setItem !== "function"
         || typeof storage.key !== "function" || !Number.isInteger(storage.length)) {
       throw new TypeError("Browser storage with key enumeration is required for streak tracking.");
     }
     const storageKey = `${STORAGE_PREFIX}.${encodeURIComponent(String(scope || "local"))}`;
     const dayPrefix = `${storageKey}.day.`;
+    const dateKey = date => {
+      const selectedTimeZone = typeof timeZone === "function" ? timeZone() : timeZone;
+      return localDateKey(date, selectedTimeZone || undefined);
+    };
 
     function readDays() {
       const days = new Map();
@@ -87,7 +94,7 @@
     let days = readDays();
 
     function snapshot(date = clock()) {
-      const today = localDateKey(date);
+      const today = dateKey(date);
       const dailyCounts = Object.create(null);
       let totalMantras = 0;
       let totalCoinsEarned = 0;
@@ -127,7 +134,7 @@
 
     function recordLine(lineId, date = clock()) {
       if (typeof lineId !== "string" || !lineId.trim()) throw new TypeError("A mantra line identifier is required.");
-      const today = localDateKey(date);
+      const today = dateKey(date);
       const currentDay = days.get(today);
       if (currentDay && currentDay.lineIds.includes(lineId)) {
         return { changed: false, targetReached: false, rewards: [], snapshot: snapshot(date) };

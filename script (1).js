@@ -1140,11 +1140,33 @@ Object.entries(translationCompletions).forEach(([code, additions]) => {
   translations[code] = { ...(translations[code] || {}), ...additions };
 });
 
+if (!window.MantraLeaderboardTranslations) {
+  throw new Error("Leaderboard translations did not load.");
+}
+Object.entries(window.MantraLeaderboardTranslations).forEach(([code, additions]) => {
+  translations[code] = { ...(translations[code] || {}), ...additions };
+});
+
 Object.assign(translations.en, {
   leaderboardNav: "Leaderboard",
   leaderboardEyebrow: "COMMUNITY SADHANA",
   leaderboardTitle: "Leaderboard",
   leaderboardSubtitle: "Write Mantras, Earn Coins, and Rise in the Rankings",
+  locationPromptEyebrow: "PERSONALIZE YOUR LOCAL TIME",
+  locationPromptTitle: "Set time from your location",
+  locationPromptMessage: "Allow location access to automatically detect your timezone. Your clock and daily progress will then follow that timezone.",
+  locationPromptPrivacy: "If you continue, your coordinates are sent over HTTPS to TimeAPI.io to look up the timezone. This site does not store your coordinates.",
+  locationPromptEnable: "Enable Location",
+  locationPromptLater: "Not now",
+  locationPromptTryAgain: "Try again",
+  locationPromptWorking: "Requesting location and detecting your timezone…",
+  locationTimezoneUpdated: "Your timezone was updated from your location.",
+  locationTimezoneSaveError: "Timezone is active, but could not be saved to your account. Check the Supabase schema.",
+  locationTimezoneFailed: "Could not detect a timezone from your location. Your device clock is still available.",
+  locationLocationDenied: "Location permission was denied. Change this site's browser permission to enable it later.",
+  locationLocationUnavailable: "Your location is unavailable right now. You can try again.",
+  locationLocationTimeout: "Location request timed out. You can try again.",
+  locationNotSupported: "Location is not supported by this browser. Your device timezone will be used.",
   leaderboardRefresh: "Refresh rankings",
   leaderboardTopHeading: "Top practitioners",
   leaderboardTopEmpty: "No participants have opted in yet.",
@@ -1195,6 +1217,21 @@ Object.assign(translations.hi, {
   leaderboardEyebrow: "सामुदायिक साधना",
   leaderboardTitle: "लीडरबोर्ड",
   leaderboardSubtitle: "मंत्र लिखें, सिक्के पाएँ और रैंकिंग में आगे बढ़ें",
+  locationPromptEyebrow: "स्थानीय समय को व्यक्तिगत बनाएँ",
+  locationPromptTitle: "स्थान के अनुसार समय सेट करें",
+  locationPromptMessage: "अपने समय क्षेत्र का अपने-आप पता लगाने के लिए स्थान की अनुमति दें। इसके बाद घड़ी और दैनिक प्रगति उसी समय क्षेत्र के अनुसार चलेगी।",
+  locationPromptPrivacy: "आगे बढ़ने पर समय क्षेत्र जानने के लिए आपके निर्देशांक HTTPS से TimeAPI.io को भेजे जाएँगे। यह वेबसाइट आपके निर्देशांक सहेजती नहीं है।",
+  locationPromptEnable: "स्थान चालू करें",
+  locationPromptLater: "अभी नहीं",
+  locationPromptTryAgain: "फिर कोशिश करें",
+  locationPromptWorking: "स्थान की अनुमति माँगी जा रही है और समय क्षेत्र का पता लगाया जा रहा है…",
+  locationTimezoneUpdated: "आपके स्थान के अनुसार समय क्षेत्र अपडेट हो गया।",
+  locationTimezoneSaveError: "समय क्षेत्र चालू है, लेकिन खाते में सहेजा नहीं जा सका। Supabase schema जाँचें।",
+  locationTimezoneFailed: "आपके स्थान से समय क्षेत्र नहीं मिल सका। डिवाइस की घड़ी फिर भी उपलब्ध है।",
+  locationLocationDenied: "स्थान की अनुमति अस्वीकार की गई। बाद में चालू करने के लिए ब्राउज़र सेटिंग में इस साइट की अनुमति बदलें।",
+  locationLocationUnavailable: "अभी आपका स्थान उपलब्ध नहीं है। आप फिर कोशिश कर सकते हैं।",
+  locationLocationTimeout: "स्थान अनुरोध का समय समाप्त हुआ। आप फिर कोशिश कर सकते हैं।",
+  locationNotSupported: "यह ब्राउज़र स्थान का समर्थन नहीं करता। डिवाइस का समय क्षेत्र उपयोग होगा।",
   leaderboardRefresh: "रैंकिंग ताज़ा करें",
   leaderboardTopHeading: "शीर्ष साधक",
   leaderboardTopEmpty: "अभी किसी ने सार्वजनिक रैंकिंग के लिए सहमति नहीं दी है।",
@@ -1450,7 +1487,11 @@ const elements = {
   micIndicator: document.getElementById("micIndicator"),
   voiceToggle: document.getElementById("voiceToggle"),
   voiceLabel: document.getElementById("voiceLabel"),
-  voiceStatus: document.getElementById("voiceStatus")
+  voiceStatus: document.getElementById("voiceStatus"),
+  locationPromptDialog: document.getElementById("locationPromptDialog"),
+  locationPromptStatus: document.getElementById("locationPromptStatus"),
+  locationPromptEnable: document.getElementById("locationPromptEnable"),
+  locationPromptLater: document.getElementById("locationPromptLater")
 };
 
 let activePageId = null;
@@ -1458,6 +1499,14 @@ let activePage = null;
 let draftStorageErrorShown = false;
 let currentLanguage = getInitialLanguage();
 let currentTheme = getInitialTheme();
+const locationConsentStoragePrefix = "mantraLekhan.locationTimezoneConsent.v1.";
+let preferredTimeZone = null;
+let activeTimeZone = window.MantraLocalTime.getDeviceTimeZone();
+let accountTimeZoneUserId = null;
+let locationPermission = null;
+let locationRequestPending = false;
+let locationPromptHandledUserId = null;
+let locationStatusKey = "";
 let toastTimer = null;
 let voiceRecognition = null;
 let voicePermissionPending = false;
@@ -1491,7 +1540,8 @@ let cloudAccountId = null;
 let cloudLoadSequence = 0;
 let streakStore = null;
 let streakScope = null;
-let streakMonthCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+const initialStreakMonth = window.MantraLocalTime.getCalendarParts(new Date(), activeTimeZone);
+let streakMonthCursor = new Date(Date.UTC(initialStreakMonth.year, initialStreakMonth.month - 1, 1));
 let streakCelebrationTimer = null;
 let lastStreakDate = null;
 
@@ -1674,7 +1724,7 @@ function ensureStreakStore() {
   const scope = getStreakScope();
   if (streakScope === scope) return Boolean(streakStore);
   try {
-    streakStore = window.MantraStreak.createStore(window.localStorage, scope);
+    streakStore = window.MantraStreak.createStore(window.localStorage, scope, () => new Date(), () => activeTimeZone);
     streakScope = scope;
     return true;
   } catch (error) {
@@ -1687,7 +1737,7 @@ function ensureStreakStore() {
 
 function localDateFromKey(key) {
   const [year, month, day] = key.split("-").map(Number);
-  return new Date(year, month - 1, day);
+  return new Date(Date.UTC(year, month - 1, day));
 }
 
 function streakLocale() {
@@ -1695,7 +1745,7 @@ function streakLocale() {
 }
 
 function formatStreakDate(date, options) {
-  return new Intl.DateTimeFormat(streakLocale(), options).format(date);
+  return new Intl.DateTimeFormat(streakLocale(), { ...options, timeZone: "UTC" }).format(date);
 }
 
 function streakDateDescription(date, status, isToday, isMilestone) {
@@ -1709,13 +1759,17 @@ function streakDateDescription(date, status, isToday, isMilestone) {
 function renderStreakWeek(snapshot) {
   elements.streakWeek.replaceChildren();
   const todayDate = localDateFromKey(snapshot.today);
-  const start = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - todayDate.getDay());
+  const start = new Date(Date.UTC(
+    todayDate.getUTCFullYear(),
+    todayDate.getUTCMonth(),
+    todayDate.getUTCDate() - todayDate.getUTCDay()
+  ));
   const completed = new Set(snapshot.completedDays);
   const milestoneDates = new Set(snapshot.milestoneDates);
 
   for (let offset = 0; offset < 7; offset += 1) {
-    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset);
-    const key = window.MantraStreak.localDateKey(date);
+    const date = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + offset));
+    const key = window.MantraStreak.localDateKey(date, "UTC");
     const isComplete = completed.has(key);
     const isWritten = Boolean(snapshot.dailyCounts[key]);
     const isToday = key === snapshot.today;
@@ -1742,13 +1796,13 @@ function renderStreakWeek(snapshot) {
 }
 
 function renderStreakCalendar(snapshot) {
-  const year = streakMonthCursor.getFullYear();
-  const month = streakMonthCursor.getMonth();
-  const firstDay = new Date(year, month, 1);
-  const monthStartOffset = firstDay.getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const year = streakMonthCursor.getUTCFullYear();
+  const month = streakMonthCursor.getUTCMonth();
+  const firstDay = new Date(Date.UTC(year, month, 1));
+  const monthStartOffset = firstDay.getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
   const cellCount = Math.ceil((monthStartOffset + daysInMonth) / 7) * 7;
-  const gridStart = new Date(year, month, 1 - monthStartOffset);
+  const gridStart = new Date(Date.UTC(year, month, 1 - monthStartOffset));
   const completed = new Set(snapshot.completedDays);
   const milestoneDates = new Set(snapshot.milestoneDates);
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}-`;
@@ -1762,7 +1816,7 @@ function renderStreakCalendar(snapshot) {
   weekdayRow.className = "streak-calendar-row";
   weekdayRow.setAttribute("role", "row");
   for (let weekday = 0; weekday < 7; weekday += 1) {
-    const date = new Date(2026, 0, 4 + weekday);
+    const date = new Date(Date.UTC(2026, 0, 4 + weekday));
     const heading = document.createElement("span");
     heading.className = "streak-calendar-weekday";
     heading.setAttribute("role", "columnheader");
@@ -1776,8 +1830,12 @@ function renderStreakCalendar(snapshot) {
     row.className = "streak-calendar-row";
     row.setAttribute("role", "row");
     for (let dayOffset = 0; dayOffset < 7; dayOffset += 1) {
-      const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + offset + dayOffset);
-      const key = window.MantraStreak.localDateKey(date);
+      const date = new Date(Date.UTC(
+        gridStart.getUTCFullYear(),
+        gridStart.getUTCMonth(),
+        gridStart.getUTCDate() + offset + dayOffset
+      ));
+      const key = window.MantraStreak.localDateKey(date, "UTC");
       const isComplete = completed.has(key);
       const isWritten = Boolean(snapshot.dailyCounts[key]);
       const isToday = key === snapshot.today;
@@ -1786,7 +1844,7 @@ function renderStreakCalendar(snapshot) {
       const cell = document.createElement("div");
       cell.className = "streak-calendar-day";
       cell.setAttribute("role", "cell");
-      cell.classList.toggle("is-outside", date.getMonth() !== month);
+      cell.classList.toggle("is-outside", date.getUTCMonth() !== month);
       cell.classList.toggle("is-complete", isComplete);
       cell.classList.toggle("is-written", isWritten);
       cell.classList.toggle("is-today", isToday);
@@ -1844,8 +1902,9 @@ function renderStreakAchievements(snapshot) {
 
 function renderStreakDashboard() {
   const today = new Date();
+  const localToday = window.MantraLocalTime.getCalendarParts(today, activeTimeZone);
   const thoughtIndex = Math.floor((
-    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(today.getFullYear(), 0, 1)
+    Date.UTC(localToday.year, localToday.month - 1, localToday.day) - Date.UTC(localToday.year, 0, 1)
   ) / 86400000) % 3;
   elements.streakThought.textContent = text(`streakMotivation${thoughtIndex}`);
   elements.streakThought.lang = currentLanguage === "other" ? "en" : currentLanguage;
@@ -2233,6 +2292,7 @@ function accountPageRecord(userId, page) {
     custom_mantra: page.customMantra || "",
     language: page.language || "hi",
     lines: page.lines,
+    local_timezone: activeTimeZone,
     created_at: page.createdAt,
     updated_at: page.updatedAt
   };
@@ -2261,6 +2321,22 @@ function pageFromAccountRecord(record) {
 async function getAccountClient() {
   const remembered = localStorage.getItem("mantraLekhan.rememberSession.v1") !== "false";
   return window.MantraAuthClient.getClient(remembered);
+}
+
+async function upsertAccountPages(client, records) {
+  const { error } = await client
+    .from("mantra_pages")
+    .upsert(records, { onConflict: "user_id,id" });
+  if (!isMissingDatabaseColumn(error, "local_timezone")) {
+    if (error) throw error;
+    return;
+  }
+  const legacyRecords = records.map(({ local_timezone, ...record }) => record);
+  const fallback = await client
+    .from("mantra_pages")
+    .upsert(legacyRecords, { onConflict: "user_id,id" });
+  if (fallback.error) throw fallback.error;
+  console.warn("The database is missing mantra_pages.local_timezone; timezone-based server progress will use its fallback until the schema is updated.");
 }
 
 async function syncAccountPages(user) {
@@ -2309,10 +2385,7 @@ async function syncAccountPages(user) {
 
 async function saveAccountPage(page, user) {
   const client = await getAccountClient();
-  const { error } = await client
-    .from("mantra_pages")
-    .upsert(accountPageRecord(user.id, page), { onConflict: "user_id,id" });
-  if (error) throw error;
+  await upsertAccountPages(client, accountPageRecord(user.id, page));
   if (cloudAccountId !== user.id) throw new Error("The signed-in account changed before the page finished saving.");
   page.isCloud = true;
 }
@@ -2468,16 +2541,227 @@ function showPasteBlockedDialog() {
   if (!elements.pasteBlockedDialog.open) elements.pasteBlockedDialog.showModal();
 }
 
-function formatDate(value, language = currentLanguage, includeTime = false) {
+function formatDate(value, language = currentLanguage, includeTime = false, timeZone = activeTimeZone) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
   const options = includeTime
     ? { dateStyle: "medium", timeStyle: "short" }
     : { dateStyle: "medium" };
   try {
-    return new Intl.DateTimeFormat(languages[language] || "en-IN", options).format(date);
+    return new Intl.DateTimeFormat(languages[language] || "en-IN", { ...options, timeZone }).format(date);
   } catch {
-    return new Intl.DateTimeFormat("en-IN", options).format(date);
+    return new Intl.DateTimeFormat("en-IN", { ...options, timeZone }).format(date);
+  }
+}
+
+function updateTimeZonePreferenceFromProfile(user, profile) {
+  const userId = user && user.id || null;
+  if (userId !== accountTimeZoneUserId) {
+    accountTimeZoneUserId = userId;
+    preferredTimeZone = null;
+  }
+  if (userId && profile) {
+    const profileTimeZone = profile.preferred_timezone;
+    if (profileTimeZone && !window.MantraLocalTime.isValidTimeZone(profileTimeZone)) {
+      console.error("The profile contains an invalid preferred timezone.");
+      preferredTimeZone = null;
+    } else {
+      preferredTimeZone = profileTimeZone || null;
+    }
+  }
+  updateClock();
+}
+
+function isMissingDatabaseColumn(error, column) {
+  if (!error) return false;
+  const message = [error.message, error.details, error.hint].filter(Boolean).join(" ");
+  return ["42703", "PGRST204"].includes(error.code) && message.toLowerCase().includes(column.toLowerCase());
+}
+
+async function saveProfileTimeZone(user, timeZone) {
+  const client = await getAccountClient();
+  const { data, error } = await client
+    .from("profiles")
+    .update({ preferred_timezone: timeZone })
+    .eq("id", user.id)
+    .select("id,preferred_timezone")
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || !currentAccountUser() || currentAccountUser().id !== user.id) {
+    throw new Error("The timezone preference could not be saved for the active account.");
+  }
+  const profile = {
+    ...(window.MantraProfileState.profile || {}),
+    preferred_timezone: data.preferred_timezone
+  };
+  window.MantraProfileState.profile = profile;
+  window.dispatchEvent(new CustomEvent("mantra:profile-updated", {
+    detail: { user, profile, error: null }
+  }));
+}
+
+function locationConsentKey(userId) {
+  return `${locationConsentStoragePrefix}${encodeURIComponent(userId)}`;
+}
+
+function hasLocationConsent(userId) {
+  try {
+    return window.localStorage.getItem(locationConsentKey(userId)) === "true";
+  } catch (error) {
+    console.error("Could not read the location timezone consent.", error);
+    return false;
+  }
+}
+
+function saveLocationConsent(userId) {
+  try {
+    window.localStorage.setItem(locationConsentKey(userId), "true");
+  } catch (error) {
+    console.error("Could not save the location timezone consent.", error);
+  }
+}
+
+function renderLocationPrompt() {
+  elements.locationPromptStatus.hidden = !locationStatusKey;
+  elements.locationPromptStatus.textContent = locationStatusKey ? text(locationStatusKey) : "";
+  const canRetry = ["locationTimezoneFailed", "locationLocationUnavailable", "locationLocationTimeout"]
+    .includes(locationStatusKey);
+  elements.locationPromptEnable.textContent = text(canRetry ? "locationPromptTryAgain" : "locationPromptEnable");
+  elements.locationPromptEnable.disabled = locationRequestPending
+    || locationPermission === "denied"
+    || locationPermission === "unsupported";
+  elements.locationPromptLater.disabled = locationRequestPending;
+}
+
+function showLocationPrompt() {
+  locationStatusKey = "";
+  renderLocationPrompt();
+  if (!elements.locationPromptDialog.open) elements.locationPromptDialog.showModal();
+}
+
+async function getLocationPermission() {
+  if (!navigator.geolocation) return "unsupported";
+  if (!navigator.permissions || typeof navigator.permissions.query !== "function") return null;
+  try {
+    const permission = await navigator.permissions.query({ name: "geolocation" });
+    return permission.state;
+  } catch (error) {
+    console.warn("The browser's location permission state could not be read.", error);
+    return null;
+  }
+}
+
+async function handleLocationLogin(user, profile, profileError) {
+  if (!user) {
+    locationPromptHandledUserId = null;
+    if (elements.locationPromptDialog.open) elements.locationPromptDialog.close();
+    return;
+  }
+  if (!profile && !profileError) return;
+  if (locationPromptHandledUserId === user.id) return;
+  locationPromptHandledUserId = user.id;
+
+  const permission = await getLocationPermission();
+  if (!currentAccountUser() || currentAccountUser().id !== user.id) return;
+  locationPermission = permission;
+  if (permission === "unsupported") {
+    showToast(text("locationNotSupported"));
+    return;
+  }
+  if (permission === "denied") return;
+  if (permission === "granted" && hasLocationConsent(user.id)) {
+    requestUserLocation(user, true);
+    return;
+  }
+  showLocationPrompt();
+}
+
+async function lookupTimeZoneFromLocation(position) {
+  const url = new URL("https://timeapi.io/api/timezone/coordinate");
+  url.searchParams.set("latitude", String(position.coords.latitude));
+  url.searchParams.set("longitude", String(position.coords.longitude));
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const timeout = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
+  try {
+    const response = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (!response.ok) throw new Error(`Timezone lookup failed with HTTP ${response.status}.`);
+    const result = await response.json();
+    if (!result || !window.MantraLocalTime.isValidTimeZone(result.timeZone)) {
+      throw new Error("The location service returned an invalid timezone.");
+    }
+    return result.timeZone;
+  } finally {
+    if (timeout !== null) window.clearTimeout(timeout);
+  }
+}
+
+function requestUserLocation(user, automatic = false) {
+  if (!user || !currentAccountUser() || currentAccountUser().id !== user.id) return;
+  if (!navigator.geolocation || locationPermission === "unsupported") {
+    locationPermission = "unsupported";
+    locationStatusKey = "locationNotSupported";
+    if (elements.locationPromptDialog.open) renderLocationPrompt();
+    else showToast(text(locationStatusKey));
+    return;
+  }
+  if (locationPermission === "denied") {
+    locationStatusKey = "locationLocationDenied";
+    if (elements.locationPromptDialog.open) renderLocationPrompt();
+    else if (automatic) showToast(text(locationStatusKey));
+    return;
+  }
+  if (locationRequestPending) return;
+
+  locationRequestPending = true;
+  locationStatusKey = "locationPromptWorking";
+  if (elements.locationPromptDialog.open) renderLocationPrompt();
+  const handleError = error => {
+    locationRequestPending = false;
+    locationPermission = error.code === 1 ? "denied" : locationPermission;
+    locationStatusKey = window.MantraLocalTime.geolocationErrorKey(error.code);
+    if (elements.locationPromptDialog.open) renderLocationPrompt();
+    else showToast(text(locationStatusKey));
+  };
+  const handlePosition = async position => {
+    locationPermission = "granted";
+    saveLocationConsent(user.id);
+    try {
+      const timeZone = await lookupTimeZoneFromLocation(position);
+      if (!currentAccountUser() || currentAccountUser().id !== user.id) return;
+      preferredTimeZone = timeZone;
+      updateClock();
+      let saveFailed = false;
+      try {
+        await saveProfileTimeZone(user, timeZone);
+      } catch (error) {
+        saveFailed = true;
+        console.error("Could not save the location timezone to the user's profile.", error);
+      }
+      locationStatusKey = saveFailed ? "locationTimezoneSaveError" : "locationTimezoneUpdated";
+      if (elements.locationPromptDialog.open) elements.locationPromptDialog.close();
+      showToast(text(locationStatusKey));
+    } catch (error) {
+      console.error("Could not determine the timezone from the user's location.", error);
+      locationStatusKey = "locationTimezoneFailed";
+      if (elements.locationPromptDialog.open) renderLocationPrompt();
+      else showToast(text(locationStatusKey));
+    } finally {
+      locationRequestPending = false;
+    }
+  };
+
+  try {
+    navigator.geolocation.getCurrentPosition(handlePosition, handleError, {
+      enableHighAccuracy: false,
+      maximumAge: 0,
+      timeout: 15000
+    });
+  } catch (error) {
+    console.error("Could not request the user's location.", error);
+    locationRequestPending = false;
+    locationStatusKey = "locationLocationUnavailable";
+    if (elements.locationPromptDialog.open) renderLocationPrompt();
+    else showToast(text(locationStatusKey));
   }
 }
 
@@ -2488,14 +2772,43 @@ function languageName(code) {
 
 function updateClock() {
   const now = new Date();
+  const deviceTimeZone = window.MantraLocalTime.getDeviceTimeZone();
+  const nextTimeZone = preferredTimeZone || deviceTimeZone;
+  const timeZoneChanged = nextTimeZone !== activeTimeZone;
+  if (timeZoneChanged) {
+    activeTimeZone = nextTimeZone;
+    const parts = window.MantraLocalTime.getCalendarParts(now, activeTimeZone);
+    streakMonthCursor = new Date(Date.UTC(parts.year, parts.month - 1, 1));
+  }
   const locale = languages[currentLanguage] || "en-IN";
-  document.getElementById("currentDate").textContent = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" }).format(now);
-  document.getElementById("currentDay").textContent = new Intl.DateTimeFormat(locale, { weekday: "long" }).format(now);
-  document.getElementById("currentTime").textContent = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
-  const dateKey = window.MantraStreak.localDateKey(now);
-  if (dateKey !== lastStreakDate) {
+  const dateOptions = { timeZone: activeTimeZone };
+  document.getElementById("currentDate").textContent = new Intl.DateTimeFormat(locale, {
+    ...dateOptions, day: "numeric", month: "long", year: "numeric"
+  }).format(now);
+  document.getElementById("currentDay").textContent = new Intl.DateTimeFormat(locale, {
+    ...dateOptions, weekday: "long"
+  }).format(now);
+  document.getElementById("currentTime").textContent = new Intl.DateTimeFormat(locale, {
+    ...dateOptions, hour: "2-digit", minute: "2-digit", second: "2-digit"
+  }).format(now);
+  const dateKey = window.MantraLocalTime.localDateKey(now, activeTimeZone);
+  const previousDateKey = lastStreakDate;
+  const dateChanged = dateKey !== lastStreakDate;
+  if (dateChanged) {
+    if (!timeZoneChanged && previousDateKey && previousDateKey.slice(0, 7) !== dateKey.slice(0, 7)) {
+      const visibleMonth = `${streakMonthCursor.getUTCFullYear()}-${String(streakMonthCursor.getUTCMonth() + 1).padStart(2, "0")}`;
+      if (visibleMonth === previousDateKey.slice(0, 7)) {
+        const parts = window.MantraLocalTime.getCalendarParts(now, activeTimeZone);
+        streakMonthCursor = new Date(Date.UTC(parts.year, parts.month - 1, 1));
+      }
+    }
     lastStreakDate = dateKey;
+  }
+  if (timeZoneChanged || dateChanged) {
     renderStreakDashboard();
+    window.dispatchEvent(new CustomEvent("mantra:localdatechange", {
+      detail: { date: dateKey, timeZone: activeTimeZone }
+    }));
   }
 }
 
@@ -2524,7 +2837,9 @@ function translateInterface() {
   elements.language.value = currentLanguage;
   renderAccountDashboard();
   updateClock();
+  if (elements.locationPromptDialog.open) renderLocationPrompt();
   renderStreakDashboard();
+  renderLeaderboard();
   updateProgress();
   updateVoiceButton();
   window.dispatchEvent(new CustomEvent("mantra:languagechange", {
@@ -3229,10 +3544,7 @@ async function importBrowserPages() {
   elements.importLocalPages.disabled = true;
   try {
     const client = await getAccountClient();
-    const { error } = await client
-      .from("mantra_pages")
-      .upsert(localPages.map(page => accountPageRecord(user.id, page)), { onConflict: "user_id,id" });
-    if (error) throw error;
+    await upsertAccountPages(client, localPages.map(page => accountPageRecord(user.id, page)));
     const activeUser = currentAccountUser();
     if (cloudAccountId !== user.id || !activeUser || activeUser.id !== user.id) {
       throw new Error("The signed-in account changed before the pages finished importing.");
@@ -3406,13 +3718,18 @@ document.addEventListener("click", event => {
       break;
     case "leaderboard-find": findLeaderboardUser(); break;
     case "leaderboard-opt-in": toggleLeaderboardOptIn(); break;
+    case "enable-location": requestUserLocation(currentAccountUser()); break;
+    case "location-later":
+      locationStatusKey = "";
+      if (elements.locationPromptDialog.open) elements.locationPromptDialog.close();
+      break;
     case "voice": toggleVoiceTyping(); break;
     case "streak-month-prev":
-      streakMonthCursor = new Date(streakMonthCursor.getFullYear(), streakMonthCursor.getMonth() - 1, 1);
+      streakMonthCursor = new Date(Date.UTC(streakMonthCursor.getUTCFullYear(), streakMonthCursor.getUTCMonth() - 1, 1));
       renderStreakDashboard();
       break;
     case "streak-month-next":
-      streakMonthCursor = new Date(streakMonthCursor.getFullYear(), streakMonthCursor.getMonth() + 1, 1);
+      streakMonthCursor = new Date(Date.UTC(streakMonthCursor.getUTCFullYear(), streakMonthCursor.getUTCMonth() + 1, 1));
       renderStreakDashboard();
       break;
   }
@@ -3453,6 +3770,14 @@ restrictClipboard(elements.custom);
 elements.savedList.addEventListener("click", handleSavedAction);
 window.addEventListener("mantra:profile-session", event => {
   const user = event.detail && event.detail.user;
+  updateTimeZonePreferenceFromProfile(user, event.detail && event.detail.profile);
+  handleLocationLogin(
+    user,
+    event.detail && event.detail.profile,
+    event.detail && event.detail.error
+  ).catch(error => {
+    console.error("Could not check the location setup for the signed-in user.", error);
+  });
   streakStore = null;
   streakScope = null;
   renderStreakDashboard();
@@ -3476,13 +3801,27 @@ window.addEventListener("storage", event => {
     showToast(text("streakStorageError"));
   }
 });
-window.addEventListener("mantra:profile-updated", renderAccountDashboard);
+window.addEventListener("mantra:profile-updated", event => {
+  updateTimeZonePreferenceFromProfile(event.detail.user, event.detail.profile);
+  renderAccountDashboard();
+});
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !elements.views.leaderboard.classList.contains("hidden")) {
     loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
   }
 });
 
+updateTimeZonePreferenceFromProfile(
+  currentAccountUser(),
+  window.MantraProfileState && window.MantraProfileState.profile
+);
+handleLocationLogin(
+  currentAccountUser(),
+  window.MantraProfileState && window.MantraProfileState.profile,
+  window.MantraProfileState && window.MantraProfileState.error
+).catch(error => {
+  console.error("Could not check the location setup for the signed-in user.", error);
+});
 renderCustomMantraOptions();
 applyTheme(currentTheme);
 translateInterface();

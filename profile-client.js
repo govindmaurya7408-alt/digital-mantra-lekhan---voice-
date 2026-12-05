@@ -135,10 +135,11 @@
         .select("first_name,middle_name,last_name,mobile_number,gender,date_of_birth")
         .single();
       if (error) throw error;
-      profileState.profile = data;
+      const updatedProfile = { ...(profileState.profile || {}), ...data };
+      profileState.profile = updatedProfile;
       profileState.error = null;
       window.dispatchEvent(new CustomEvent("mantra:profile-updated", {
-        detail: { user: profileState.user, profile: data, error: null }
+        detail: { user: profileState.user, profile: updatedProfile, error: null }
       }));
       setStatus(profileStatus, text("profileSaved"), true);
     } catch (error) {

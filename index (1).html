@@ -423,6 +423,20 @@
       <button class="primary-button" type="submit">OK</button>
     </form>
   </dialog>
+  <dialog id="locationPromptDialog" class="location-prompt-dialog" aria-labelledby="locationPromptTitle" aria-describedby="locationPromptMessage locationPromptPrivacy">
+    <div class="location-prompt-content">
+      <span class="location-prompt-icon" aria-hidden="true">📍</span>
+      <p class="eyebrow" data-i18n="locationPromptEyebrow">PERSONALIZE YOUR LOCAL TIME</p>
+      <h2 id="locationPromptTitle" data-i18n="locationPromptTitle">Set time from your location</h2>
+      <p id="locationPromptMessage" data-i18n="locationPromptMessage">Allow location access to automatically detect your timezone. Your clock and daily progress will then follow that timezone.</p>
+      <p id="locationPromptPrivacy" class="location-prompt-privacy" data-i18n="locationPromptPrivacy">If you continue, your coordinates are sent over HTTPS to TimeAPI.io to look up the timezone. This site does not store your coordinates.</p>
+      <p id="locationPromptStatus" class="location-prompt-status" role="status" aria-live="polite" hidden></p>
+      <div class="location-prompt-actions">
+        <button id="locationPromptEnable" class="primary-button" type="button" data-action="enable-location" data-i18n="locationPromptEnable">Enable Location</button>
+        <button id="locationPromptLater" class="quiet-button" type="button" data-action="location-later" data-i18n="locationPromptLater">Not now</button>
+      </div>
+    </div>
+  </dialog>
   <footer><span aria-hidden="true">✧</span> <span data-i18n="footer">A quiet space for your daily practice</span> <span aria-hidden="true">✧</span> <a href="privacy.html" data-i18n="privacyLink">Privacy</a></footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -431,8 +445,10 @@
   <script src="auth-client.js"></script>
   <script src="auth-client-home.js"></script>
   <script src="profile-client.js"></script>
+  <script src="local-time.js"></script>
   <script src="daily-thoughts.js"></script>
   <script src="streak-system.js"></script>
+  <script src="leaderboard-i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

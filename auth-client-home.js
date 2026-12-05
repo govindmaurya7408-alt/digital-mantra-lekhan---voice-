@@ -30,6 +30,13 @@
     if (authStatus) authStatus.textContent = message;
   }
 
+  function isMissingTimeZoneColumn(error) {
+    if (!error) return false;
+    const message = [error.message, error.details, error.hint].filter(Boolean).join(" ");
+    return ["42703", "PGRST204"].includes(error.code)
+      && message.toLowerCase().includes("preferred_timezone");
+  }
+
   function addProfileField(labelKey, value) {
     if (!value) return;
     const line = document.createElement("p");
@@ -89,11 +96,19 @@
     publishProfileState();
 
     const { user } = session;
-    const result = await client
+    let result = await client
       .from("profiles")
-      .select("first_name,middle_name,last_name,mobile_number,gender,date_of_birth")
+      .select("first_name,middle_name,last_name,mobile_number,gender,date_of_birth,preferred_timezone")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (isMissingTimeZoneColumn(result.error)) {
+      result = await client
+        .from("profiles")
+        .select("first_name,middle_name,last_name,mobile_number,gender,date_of_birth")
+        .eq("id", user.id)
+        .maybeSingle();
+    }
 
     if (result.error) {
       latestProfile = null;

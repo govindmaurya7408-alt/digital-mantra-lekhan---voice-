@@ -146,6 +146,22 @@ test("date helpers use local calendar dates across month, year, and leap-day bou
   assert.equal(dayDifference("2025-12-31", "2026-01-01"), 1);
 });
 
+test("daily progress follows a manually selected timezone across its midnight", () => {
+  const storage = createMemoryStorage();
+  const timeZone = "America/New_York";
+  const store = createStore(storage, "timezone-user", () => new Date(), () => timeZone);
+  const beforeMidnight = new Date("2026-01-01T04:59:59.000Z");
+  const afterMidnight = new Date("2026-01-01T05:00:00.000Z");
+
+  assert.equal(localDateKey(beforeMidnight, timeZone), "2025-12-31");
+  assert.equal(store.recordLine("page-1:0", beforeMidnight).changed, true);
+  assert.equal(store.recordLine("page-1:0", beforeMidnight).changed, false);
+  assert.equal(store.snapshot(afterMidnight).today, "2026-01-01");
+  assert.equal(store.snapshot(afterMidnight).todayCount, 0);
+  assert.equal(store.recordLine("page-1:0", afterMidnight).changed, true);
+  assert.equal(store.snapshot(afterMidnight).totalMantras, 2);
+});
+
 test("completion history exposes actual writing dates for the calendar", () => {
   const store = createStore(createMemoryStorage(), "calendar");
   store.recordLine("a", new Date(2026, 6, 9, 8));

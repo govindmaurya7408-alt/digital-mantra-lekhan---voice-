@@ -40,7 +40,6 @@ button { color: inherit; }
 .time-strip { display: flex; justify-content: center; align-items: center; gap: 12px; min-height: 40px; padding: 7px 16px; color: var(--muted); background: #f6f0e3; font-size: 12px; letter-spacing: .02em; }
 .time-divider { color: var(--gold); }
 .clock { min-width: 72px; color: var(--saffron-dark); font-variant-numeric: tabular-nums; }
-
 main { width: min(1120px, calc(100% - 40px)); min-height: calc(100vh - 180px); margin: 0 auto; padding: 48px 0 64px; }
 .hero { position: relative; min-height: 370px; display: flex; align-items: center; padding: 42px clamp(24px, 7vw, 88px); overflow: hidden; border: 1px solid #eadcc3; border-radius: 20px; background: linear-gradient(110deg, #fffdf8 0%, #fffaf0 63%, #f7eddb 100%); }
 .hero-copy { position: relative; z-index: 1; max-width: 590px; }
@@ -215,6 +214,18 @@ footer span { padding: 0 6px; color: #c6a674; }
 .paste-blocked-dialog form { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 0; }
 .paste-blocked-dialog p { margin: 0; font-family: inherit; font-size: clamp(16px, 4vw, 18px); line-height: 1.75; }
 .paste-blocked-dialog button { min-width: 100px; }
+.location-prompt-dialog { width: min(460px, calc(100% - 32px)); max-width: calc(100% - 32px); padding: 0; border: 1px solid var(--gold); border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 52px rgba(35,25,12,.28); }
+.location-prompt-dialog::backdrop { background: rgba(25,20,14,.58); }
+.location-prompt-content { padding: clamp(22px, 5vw, 30px); text-align: center; }
+.location-prompt-icon { display: grid; width: 48px; height: 48px; place-items: center; margin: 0 auto 15px; border: 1px solid #ead8b8; border-radius: 50%; background: #f7eddb; font-size: 21px; }
+.location-prompt-content .eyebrow { margin-bottom: 8px; }
+.location-prompt-content h2 { margin: 0 0 12px; color: #544632; font-family: "Noto Sans Devanagari", Georgia, serif; font-size: 21px; font-weight: 600; }
+.location-prompt-content p:not(.eyebrow) { margin: 0 0 12px; color: var(--muted); font-size: 13px; line-height: 1.75; }
+.location-prompt-content .location-prompt-privacy { font-size: 11px; }
+.location-prompt-status[hidden] { display: none; }
+.location-prompt-status { color: var(--saffron-dark) !important; }
+.location-prompt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 18px; }
+.location-prompt-actions button { min-width: 132px; }
 footer a { color: var(--saffron-dark); }
 
 @media (max-width: 850px) {
@@ -236,6 +247,8 @@ footer a { color: var(--saffron-dark); }
   .main-nav { gap: 13px; padding: 0 0 5px; }
   .nav-link { font-size: 11px; }
   .time-strip { min-height: 36px; font-size: 11px; gap: 8px; }
+  .location-prompt-actions { flex-direction: column; }
+  .location-prompt-actions button { width: 100%; }
   main { width: calc(100% - 28px); padding: 27px 0 42px; }
   .hero { min-height: 350px; padding: 32px 22px; align-items: flex-start; }
   .hero-copy { max-width: 100%; }
@@ -290,6 +303,11 @@ footer a { color: var(--saffron-dark); }
 :root[data-theme="dark"] .primary-button { border-color: #98602e; background: #98602e; }
 :root[data-theme="dark"] .primary-button:hover { border-color: #824f27; background: #824f27; }
 :root[data-theme="dark"] .time-strip { background: #28241e; color: #b7ad9f; }
+:root[data-theme="dark"] .location-prompt-dialog { border-color: #6d5b41; background: #29241d; color: #eee2d0; }
+:root[data-theme="dark"] .location-prompt-icon { border-color: #6d5b41; background: #342d23; }
+:root[data-theme="dark"] .location-prompt-content h2 { color: #f0e2ce; }
+:root[data-theme="dark"] .location-prompt-content p:not(.eyebrow) { color: #b7ad9f; }
+:root[data-theme="dark"] .location-prompt-status { color: #e5b475 !important; }
 :root[data-theme="dark"] .hero { border-color: #4a3e2e; background: linear-gradient(110deg, #26231e 0%, #2b261e 63%, #34291e 100%); }
 :root[data-theme="dark"] .hero h1, :root[data-theme="dark"] .page-heading h1 { color: #f0e2ce; }
 :root[data-theme="dark"] .hero-subtitle { color: #cbbba5; }

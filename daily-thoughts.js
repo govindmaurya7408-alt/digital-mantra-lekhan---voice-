@@ -1,6 +1,8 @@
 "use strict";
 
 (function (root) {
+  const localTime = root && root.MantraLocalTime
+    || (typeof require === "function" ? require("./local-time.js") : null);
   const thoughtGroups = [
     [
       "धैर्य मन को ठहराव देता है और सही दिशा दिखाता है।",
@@ -510,22 +512,25 @@
     })
   });
 
-  function getThoughtIndexForDate(date) {
+  function getThoughtIndexForDate(date, timeZone) {
     if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
       throw new TypeError("A valid Date is required to select the daily thought.");
     }
-    const localDate = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    const parts = timeZone
+      ? localTime.getCalendarParts(date, timeZone)
+      : { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+    const localDate = Date.UTC(parts.year, parts.month - 1, parts.day);
     const dayNumber = Math.floor(localDate / 86400000);
     return ((dayNumber % thoughts.length) + thoughts.length) % thoughts.length;
   }
 
-  function getThoughtForDate(date) {
-    return thoughts[getThoughtIndexForDate(date)];
+  function getThoughtForDate(date, timeZone) {
+    return thoughts[getThoughtIndexForDate(date, timeZone)];
   }
 
-  function getLocalizedContent(date, language) {
+  function getLocalizedContent(date, language, timeZone) {
     const text = sectionTranslations[language] || sectionTranslations.en;
-    const index = getThoughtIndexForDate(date);
+    const index = getThoughtIndexForDate(date, timeZone);
     const translatedThoughts = thoughtsByLanguage[language];
     const translatedPhrase = thoughtTranslationsByLanguage[language]
       && thoughtTranslationsByLanguage[language][thoughts[index]];
@@ -560,6 +565,7 @@
   if (typeof module !== "undefined" && module.exports) module.exports = dailyThoughts;
   if (root) {
     root.DailySpiritualThoughts = dailyThoughts;
+    let displayTimeZone = localTime.getDeviceTimeZone();
     const cardElement = document.querySelector(".daily-thought-card");
     const headingElement = document.getElementById("dailyThoughtHeading");
     const subtitleElement = document.getElementById("dailyThoughtSubtitle");
@@ -569,8 +575,8 @@
       return;
     }
 
-    function render(language) {
-      const localized = getLocalizedContent(new Date(), language);
+    function render(language, date = new Date()) {
+      const localized = getLocalizedContent(date, language, displayTimeZone);
       headingElement.textContent = localized.heading;
       subtitleElement.textContent = localized.subtitle;
       thoughtElement.textContent = localized.thought;
@@ -583,6 +589,13 @@
     root.addEventListener("mantra:languagechange", event => {
       const language = event.detail && event.detail.language;
       render(sectionTranslations[language] ? language : "other");
+    });
+    root.addEventListener("mantra:localdatechange", event => {
+      const detail = event.detail || {};
+      if (detail.timeZone && localTime.isValidTimeZone(detail.timeZone)) {
+        displayTimeZone = detail.timeZone;
+      }
+      render(document.documentElement.lang || "hi");
     });
     cardElement.classList.add("is-visible");
   }

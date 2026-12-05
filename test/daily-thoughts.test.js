@@ -24,6 +24,15 @@ test("daily thought stays stable on the same local date and changes the next day
   assert.notEqual(getThoughtForDate(morning), getThoughtForDate(tomorrow));
 });
 
+test("daily thought date follows the selected timezone rather than the device date", () => {
+  const instant = new Date("2026-06-05T23:30:00.000Z");
+
+  assert.notEqual(
+    getThoughtForDate(instant, "America/New_York"),
+    getThoughtForDate(instant, "Europe/London")
+  );
+});
+
 test("thoughts do not repeat within any run of 365 local dates", () => {
   const start = new Date(2026, 0, 1, 12);
   const selection = Array.from({ length: 365 }, (_, offset) => {
