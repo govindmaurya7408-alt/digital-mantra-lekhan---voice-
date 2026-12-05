@@ -1162,12 +1162,14 @@ Object.assign(translations.en, {
   locationPromptLater: "Not now",
   locationPromptTryAgain: "Try again",
   locationPromptWorking: "Requesting location and detecting your timezone…",
+  locationSecureContextRequired: "Location access requires HTTPS. Open this site using its secure HTTPS address, then try again.",
   locationTimezoneUpdated: "Your timezone was updated from your location.",
   locationTimezoneSaveError: "Timezone is active, but could not be saved to your account. Check the Supabase schema.",
   locationTimezoneFailed: "Could not detect a timezone from your location. Your device clock is still available.",
   locationLocationDenied: "Location permission was denied. Change this site's browser permission to enable it later.",
   locationLocationUnavailable: "Your location is unavailable right now. You can try again.",
   locationLocationTimeout: "Location request timed out. You can try again.",
+  locationTimezoneTimeout: "The timezone service took too long to respond. Please try again.",
   locationNotSupported: "Location is not supported by this browser. Your device timezone will be used.",
   leaderboardRefresh: "Refresh rankings",
   leaderboardTopHeading: "Top practitioners",
@@ -1227,12 +1229,14 @@ Object.assign(translations.hi, {
   locationPromptLater: "अभी नहीं",
   locationPromptTryAgain: "फिर कोशिश करें",
   locationPromptWorking: "स्थान की अनुमति माँगी जा रही है और समय क्षेत्र का पता लगाया जा रहा है…",
+  locationSecureContextRequired: "स्थान की अनुमति के लिए HTTPS ज़रूरी है। इस साइट को सुरक्षित HTTPS पते से खोलें और फिर कोशिश करें।",
   locationTimezoneUpdated: "आपके स्थान के अनुसार समय क्षेत्र अपडेट हो गया।",
   locationTimezoneSaveError: "समय क्षेत्र चालू है, लेकिन खाते में सहेजा नहीं जा सका। Supabase schema जाँचें।",
   locationTimezoneFailed: "आपके स्थान से समय क्षेत्र नहीं मिल सका। डिवाइस की घड़ी फिर भी उपलब्ध है।",
   locationLocationDenied: "स्थान की अनुमति अस्वीकार की गई। बाद में चालू करने के लिए ब्राउज़र सेटिंग में इस साइट की अनुमति बदलें।",
   locationLocationUnavailable: "अभी आपका स्थान उपलब्ध नहीं है। आप फिर कोशिश कर सकते हैं।",
   locationLocationTimeout: "स्थान अनुरोध का समय समाप्त हुआ। आप फिर कोशिश कर सकते हैं।",
+  locationTimezoneTimeout: "समय क्षेत्र सेवा से जवाब मिलने में बहुत देर हुई। कृपया फिर कोशिश करें।",
   locationNotSupported: "यह ब्राउज़र स्थान का समर्थन नहीं करता। डिवाइस का समय क्षेत्र उपयोग होगा।",
   leaderboardRefresh: "रैंकिंग ताज़ा करें",
   leaderboardTopHeading: "शीर्ष साधक",
@@ -2626,7 +2630,7 @@ function saveLocationConsent(userId) {
 function renderLocationPrompt() {
   elements.locationPromptStatus.hidden = !locationStatusKey;
   elements.locationPromptStatus.textContent = locationStatusKey ? text(locationStatusKey) : "";
-  const canRetry = ["locationTimezoneFailed", "locationLocationUnavailable", "locationLocationTimeout"]
+  const canRetry = ["locationTimezoneFailed", "locationTimezoneTimeout", "locationLocationUnavailable", "locationLocationTimeout"]
     .includes(locationStatusKey);
   elements.locationPromptEnable.textContent = text(canRetry ? "locationPromptTryAgain" : "locationPromptEnable");
   elements.locationPromptEnable.disabled = locationRequestPending
@@ -2682,23 +2686,54 @@ async function lookupTimeZoneFromLocation(position) {
   const url = new URL("https://timeapi.io/api/timezone/coordinate");
   url.searchParams.set("latitude", String(position.coords.latitude));
   url.searchParams.set("longitude", String(position.coords.longitude));
-  const controller = typeof AbortController === "function" ? new AbortController() : null;
-  const timeout = controller ? window.setTimeout(() => controller.abort(), 10000) : null;
-  try {
-    const response = await fetch(url, controller ? { signal: controller.signal } : undefined);
-    if (!response.ok) throw new Error(`Timezone lookup failed with HTTP ${response.status}.`);
-    const result = await response.json();
-    if (!result || !window.MantraLocalTime.isValidTimeZone(result.timeZone)) {
-      throw new Error("The location service returned an invalid timezone.");
+  let lastError;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const controller = typeof window.AbortController === "function" ? new window.AbortController() : null;
+    let timeout;
+    try {
+      const request = fetch(url, controller ? { signal: controller.signal } : undefined);
+      const timeoutRequest = new Promise((resolve, reject) => {
+        timeout = window.setTimeout(() => {
+          if (controller) controller.abort();
+          const error = new Error("Timezone lookup timed out.");
+          error.name = "TimeoutError";
+          reject(error);
+        }, 15000);
+      });
+      const response = await Promise.race([request, timeoutRequest]);
+      if (!response.ok) {
+        const error = new Error(`Timezone lookup failed with HTTP ${response.status}.`);
+        error.retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+        throw error;
+      }
+      const result = await Promise.race([response.json(), timeoutRequest]);
+      if (!result || !window.MantraLocalTime.isValidTimeZone(result.timeZone)) {
+        throw new Error("The location service returned an invalid timezone.");
+      }
+      return result.timeZone;
+    } catch (error) {
+      lastError = error;
+      if (attempt > 0 || error.retryable === false) throw error;
+      await new Promise(resolve => window.setTimeout(resolve, 500));
+    } finally {
+      if (timeout !== undefined) window.clearTimeout(timeout);
     }
-    return result.timeZone;
-  } finally {
-    if (timeout !== null) window.clearTimeout(timeout);
   }
+  throw lastError;
 }
 
 function requestUserLocation(user, automatic = false) {
   if (!user || !currentAccountUser() || currentAccountUser().id !== user.id) return;
+  const hostname = window.location.hostname;
+  const isSecureLocationContext = window.isSecureContext
+    || window.location.protocol === "https:"
+    || ["localhost", "127.0.0.1", "::1", "[::1]"].includes(hostname);
+  if (!isSecureLocationContext) {
+    locationStatusKey = "locationSecureContextRequired";
+    if (elements.locationPromptDialog.open) renderLocationPrompt();
+    else showToast(text(locationStatusKey));
+    return;
+  }
   if (!navigator.geolocation || locationPermission === "unsupported") {
     locationPermission = "unsupported";
     locationStatusKey = "locationNotSupported";
@@ -2744,7 +2779,9 @@ function requestUserLocation(user, automatic = false) {
       showToast(text(locationStatusKey));
     } catch (error) {
       console.error("Could not determine the timezone from the user's location.", error);
-      locationStatusKey = "locationTimezoneFailed";
+      locationStatusKey = error.name === "TimeoutError" || error.name === "AbortError"
+        ? "locationTimezoneTimeout"
+        : "locationTimezoneFailed";
       if (elements.locationPromptDialog.open) renderLocationPrompt();
       else showToast(text(locationStatusKey));
     } finally {
@@ -2755,8 +2792,8 @@ function requestUserLocation(user, automatic = false) {
   try {
     navigator.geolocation.getCurrentPosition(handlePosition, handleError, {
       enableHighAccuracy: false,
-      maximumAge: 0,
-      timeout: 15000
+      maximumAge: 120000,
+      timeout: 30000
     });
   } catch (error) {
     console.error("Could not request the user's location.", error);
