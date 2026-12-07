@@ -4,7 +4,6 @@ const BROWSER_ID_KEY = "mantraLekhan.browserId.v1";
 const PAGES_STORAGE_PREFIX = "mantraLekhan.pages.v1";
 const DRAFT_STORAGE_PREFIX = "mantraLekhan.draft.v1";
 const LANGUAGE_KEY = "mantraLekhan.language.v1";
-const VOICE_LANGUAGE_KEY = "mantraLekhan.voiceLanguage.v1";
 const THEME_KEY = "mantraLekhan.theme.v1";
 const TOTAL_LINES = 30;
 
@@ -32,7 +31,7 @@ const translations = {
     customMantraLoadError: "आपके खाते के मंत्र लोड नहीं हो सके। Supabase सेटअप जाँचकर फिर कोशिश करें।",
     customMantraSaveError: "मंत्र आपके खाते में सहेजा नहीं जा सका। कृपया फिर कोशिश करें।",
     manualMessage: "श्रद्धा से मंत्र लिखें या बोलकर लिखें।", voiceStart: "बोलकर लिखें", voiceStop: "रोकें",
-    voiceLanguage: "आवाज़ की भाषा", voiceRetry: "फिर कोशिश करें",
+    voiceRetry: "फिर कोशिश करें",
     voiceListening: "सुन रहा है…", voiceRequesting: "माइक्रोफ़ोन अनुमति की प्रतीक्षा…",
     micActive: "माइक्रोफ़ोन चालू है — बोलें",
     voiceHindiFallback: "संस्कृत पहचान उपलब्ध नहीं थी; हिन्दी में सुन रहा है।",
@@ -1028,7 +1027,7 @@ const translationCompletions = {
     customMantraSaveError: "Could not save this mantra to your account. Please try again.",
     referenceMantra: "REFERENCE MANTRA",
     manualMessage: "Write or speak your mantra with devotion.", voiceStart: "Write by speaking", voiceStop: "Stop listening",
-    voiceLanguage: "Voice input language", voiceRetry: "Try again",
+    voiceRetry: "Try again",
     voiceListening: "Listening…", voiceRequesting: "Waiting for microphone permission…",
     micActive: "Microphone is on — speak now",
     voiceHindiFallback: "Sanskrit recognition is unavailable; listening in Hindi instead.",
@@ -1501,7 +1500,6 @@ const elements = {
   voiceToggle: document.getElementById("voiceToggle"),
   voiceLabel: document.getElementById("voiceLabel"),
   voiceStatus: document.getElementById("voiceStatus"),
-  voiceLanguage: document.getElementById("voiceLanguageSelect"),
   voiceLiveText: document.getElementById("voiceLiveText"),
   voiceRetry: document.getElementById("voiceRetry"),
   locationPromptDialog: document.getElementById("locationPromptDialog"),
@@ -1533,7 +1531,6 @@ let voiceStopRequested = false;
 let voiceFinalTranscript = "";
 let voiceHasRecognizedSpeech = false;
 let voiceProcessedResultIndexes = new Set();
-elements.voiceLanguage.value = getInitialVoiceLanguage();
 let lastFocusedLineIndex = 0;
 const leaderboardPageSize = 25;
 const leaderboardState = {
@@ -1689,17 +1686,6 @@ function getInitialLanguage() {
   } catch (error) {
     console.error("Could not read the saved language preference.", error);
     return "hi";
-  }
-}
-
-function getInitialVoiceLanguage() {
-  const supportedVoiceLanguages = [...elements.voiceLanguage.options].map(option => option.value);
-  try {
-    const stored = localStorage.getItem(VOICE_LANGUAGE_KEY);
-    return supportedVoiceLanguages.includes(stored) ? stored : "hi-IN";
-  } catch (error) {
-    console.error("Could not read the saved voice language preference.", error);
-    return "hi-IN";
   }
 }
 
@@ -3164,7 +3150,6 @@ function updateVoiceButton() {
   const isListening = Boolean(voiceRecognition);
   elements.voiceToggle.disabled = voicePermissionPending;
   elements.voiceToggle.setAttribute("aria-pressed", String(isListening));
-  elements.voiceLanguage.disabled = voicePermissionPending || isListening;
   elements.voiceLabel.textContent = text(voicePermissionPending
     ? "voiceRequesting"
     : isListening ? "voiceStop" : "voiceStart");
@@ -3389,7 +3374,7 @@ function toggleVoiceTyping() {
   voiceHasRecognizedSpeech = false;
   voiceProcessedResultIndexes = new Set();
   elements.voiceLiveText.textContent = "";
-  startVoiceRecognition(elements.voiceLanguage.value || "hi-IN");
+  startVoiceRecognition(languages[currentLanguage] || "hi-IN");
   voicePermissionPending = false;
   updateVoiceButton();
 }
@@ -3841,13 +3826,6 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
-elements.voiceLanguage.addEventListener("change", event => {
-  try {
-    localStorage.setItem(VOICE_LANGUAGE_KEY, event.target.value);
-  } catch (error) {
-    console.error("Could not save the voice language preference.", error);
-  }
-});
 elements.leaderboardSearch.addEventListener("input", () => {
   const search = elements.leaderboardSearch.value;
   elements.leaderboardClearSearch.hidden = !search;
