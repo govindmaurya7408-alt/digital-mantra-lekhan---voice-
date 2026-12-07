@@ -197,7 +197,29 @@
           <span aria-hidden="true">🎙</span> <span id="voiceLabel" data-i18n="voiceStart">बोलकर लिखें</span>
         </button>
         <span id="voiceStatus" class="voice-status" role="status" aria-live="polite"></span>
+        <button id="voiceRetry" class="quiet-button" type="button" data-action="voice-retry" data-i18n="voiceRetry" hidden>फिर कोशिश करें</button>
       </div>
+      <label class="voice-language-picker">
+        <span data-i18n="voiceLanguage">आवाज़ की भाषा</span>
+        <select id="voiceLanguageSelect" aria-label="आवाज़ की भाषा" data-i18n-aria="voiceLanguage">
+          <option value="hi-IN">हिन्दी</option>
+          <option value="sa-IN">संस्कृतम्</option>
+          <option value="en-IN">English (India)</option>
+          <option value="bn-IN">বাংলা</option>
+          <option value="as-IN">অসমীয়া</option>
+          <option value="gu-IN">ગુજરાતી</option>
+          <option value="mr-IN">मराठी</option>
+          <option value="pa-IN">ਪੰਜਾਬੀ</option>
+          <option value="or-IN">ଓଡ଼ିଆ</option>
+          <option value="ta-IN">தமிழ்</option>
+          <option value="te-IN">తెలుగు</option>
+          <option value="kn-IN">ಕನ್ನಡ</option>
+          <option value="ml-IN">മലയാളം</option>
+          <option value="ur-IN">اردو</option>
+          <option value="ne-NP">नेपाली</option>
+        </select>
+      </label>
+      <p id="voiceLiveText" class="voice-live-text" dir="auto" aria-live="off"></p>
       <p class="voice-privacy" data-i18n="voicePrivacyNote">आवाज़ की पहचान ब्राउज़र की सेवा से हो सकती है; ब्राउज़र की अनुमति सूचना देखें।</p>
       <div class="writing-progress">
         <span id="progressText">0 / 30 पंक्तियाँ पूरी</span>

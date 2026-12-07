@@ -4,6 +4,7 @@ const BROWSER_ID_KEY = "mantraLekhan.browserId.v1";
 const PAGES_STORAGE_PREFIX = "mantraLekhan.pages.v1";
 const DRAFT_STORAGE_PREFIX = "mantraLekhan.draft.v1";
 const LANGUAGE_KEY = "mantraLekhan.language.v1";
+const VOICE_LANGUAGE_KEY = "mantraLekhan.voiceLanguage.v1";
 const THEME_KEY = "mantraLekhan.theme.v1";
 const TOTAL_LINES = 30;
 
@@ -31,11 +32,12 @@ const translations = {
     customMantraLoadError: "आपके खाते के मंत्र लोड नहीं हो सके। Supabase सेटअप जाँचकर फिर कोशिश करें।",
     customMantraSaveError: "मंत्र आपके खाते में सहेजा नहीं जा सका। कृपया फिर कोशिश करें।",
     manualMessage: "श्रद्धा से मंत्र लिखें या बोलकर लिखें।", voiceStart: "बोलकर लिखें", voiceStop: "रोकें",
+    voiceLanguage: "आवाज़ की भाषा", voiceRetry: "फिर कोशिश करें",
     voiceListening: "सुन रहा है…", voiceRequesting: "माइक्रोफ़ोन अनुमति की प्रतीक्षा…",
     micActive: "माइक्रोफ़ोन चालू है — बोलें",
+    voiceHindiFallback: "संस्कृत पहचान उपलब्ध नहीं थी; हिन्दी में सुन रहा है।",
+    voiceRecognized: "आवाज़ पहचान ली गई। लिखे हुए शब्द जाँच लें।",
     voiceStopped: "आवाज़ से लिखना रुका।", voiceWritten: "मंत्र लिख दिया गया।",
-    voiceCorrected: "मंत्र पहचानकर शुद्ध रूप में लिखा गया।",
-    voiceIncomplete: "पूरा मंत्र नहीं मिला। केवल मंत्र का नाम बोलने पर लिखा नहीं जाएगा।",
     pageUnsaved: "यह पृष्ठ अभी सहेजा नहीं गया है।", unsavedChanges: "बदलाव अभी सहेजे नहीं गए हैं।",
     draftSaved: "ड्राफ़्ट ब्राउज़र में सुरक्षित है; सूची में जोड़ने के लिए पृष्ठ सहेजें।",
     emptyPage: "सहेजने से पहले कम से कम एक मंत्र पंक्ति लिखें।",
@@ -43,10 +45,13 @@ const translations = {
     draftCleanupError: "ड्राफ़्ट हटाया नहीं जा सका; पृष्ठ दोबारा खोलने पर यह वापस आ सकता है।",
     voiceUnsupported: "इस ब्राउज़र में आवाज़ से लिखने की सुविधा उपलब्ध नहीं है।",
     voicePermission: "माइक्रोफ़ोन की अनुमति बंद है। ब्राउज़र की साइट सेटिंग में Microphone को Allow करें, फिर दोबारा कोशिश करें। पृष्ठ HTTPS या localhost पर खुला होना चाहिए।",
+    voiceServiceUnavailable: "ब्राउज़र की आवाज़ पहचान सेवा उपलब्ध नहीं है। ब्राउज़र की सेवा सेटिंग जाँचें या बाद में फिर कोशिश करें।",
     voiceNoSpeech: "आवाज़ नहीं मिली। माइक्रोफ़ोन जाँचें और फिर से बोलें।",
     voiceNetwork: "आवाज़ पहचानने के लिए इंटरनेट कनेक्शन उपलब्ध नहीं है।",
     voiceAudioCapture: "माइक्रोफ़ोन नहीं मिला या वह किसी अन्य ऐप में व्यस्त है।",
     voiceLanguageUnsupported: "चुनी हुई भाषा इस ब्राउज़र में आवाज़ पहचानने के लिए उपलब्ध नहीं है।",
+    voiceAborted: "आवाज़ पहचानना बीच में रुक गया। फिर कोशिश करें।",
+    voiceFieldFull: "इस पंक्ति में और लिखने की जगह नहीं है।",
     voiceError: "आवाज़ पहचानने में समस्या हुई। फिर से कोशिश करें।", voiceNoLines: "लिखने के लिए कोई खाली पंक्ति नहीं बची।",
     clearPage: "पृष्ठ साफ़ करें", savePage: "पृष्ठ सहेजें",
     storageNotice: "आपके पृष्ठ केवल इसी ब्राउज़र में सहेजे जाते हैं। साइट डेटा साफ़ करने पर वे मिट सकते हैं।",
@@ -1023,11 +1028,12 @@ const translationCompletions = {
     customMantraSaveError: "Could not save this mantra to your account. Please try again.",
     referenceMantra: "REFERENCE MANTRA",
     manualMessage: "Write or speak your mantra with devotion.", voiceStart: "Write by speaking", voiceStop: "Stop listening",
+    voiceLanguage: "Voice input language", voiceRetry: "Try again",
     voiceListening: "Listening…", voiceRequesting: "Waiting for microphone permission…",
     micActive: "Microphone is on — speak now",
+    voiceHindiFallback: "Sanskrit recognition is unavailable; listening in Hindi instead.",
+    voiceRecognized: "Speech recognized. Please review the text.",
     voiceStopped: "Voice typing stopped.", voiceWritten: "Mantra written.",
-    voiceCorrected: "Recognized mantra written in its standard form.",
-    voiceIncomplete: "The complete mantra was not recognized. Saying only the mantra name will not write it.",
     pageUnsaved: "This page is not saved yet.", unsavedChanges: "Your changes are not saved yet.",
     draftSaved: "Draft saved in this browser; press Save Page to add it to your list.",
     emptyPage: "Write at least one mantra line before saving.",
@@ -1035,10 +1041,13 @@ const translationCompletions = {
     draftCleanupError: "Could not remove the draft; it may return when you reopen the page.",
     voiceUnsupported: "Voice typing is not available in this browser.",
     voicePermission: "Microphone access is blocked. Allow Microphone in your browser's site settings, then try again. This page must use HTTPS or localhost.",
+    voiceServiceUnavailable: "The browser's speech recognition service is unavailable. Check its service settings or try again later.",
     voiceNoSpeech: "No speech was detected. Check the microphone and try speaking again.",
     voiceNetwork: "An internet connection is required for speech recognition.",
     voiceAudioCapture: "No microphone was found, or it is busy in another app.",
     voiceLanguageUnsupported: "The selected language is not available for speech recognition in this browser.",
+    voiceAborted: "Speech recognition stopped unexpectedly. Please try again.",
+    voiceFieldFull: "There is no more room in this writing line.",
     voiceError: "Speech recognition failed. Please try again.", voiceNoLines: "There are no empty lines left to write in.",
     clearPage: "Clear Page",
     savePage: "Save Page", storageNotice: "Pages are saved only in this browser. Clearing site data may erase them.",
@@ -1492,6 +1501,9 @@ const elements = {
   voiceToggle: document.getElementById("voiceToggle"),
   voiceLabel: document.getElementById("voiceLabel"),
   voiceStatus: document.getElementById("voiceStatus"),
+  voiceLanguage: document.getElementById("voiceLanguageSelect"),
+  voiceLiveText: document.getElementById("voiceLiveText"),
+  voiceRetry: document.getElementById("voiceRetry"),
   locationPromptDialog: document.getElementById("locationPromptDialog"),
   locationPromptStatus: document.getElementById("locationPromptStatus"),
   locationPromptEnable: document.getElementById("locationPromptEnable"),
@@ -1515,6 +1527,13 @@ let toastTimer = null;
 let voiceRecognition = null;
 let voicePermissionPending = false;
 let voiceTargetIndex = 0;
+let voiceFallbackPending = false;
+let voiceSessionError = null;
+let voiceStopRequested = false;
+let voiceFinalTranscript = "";
+let voiceHasRecognizedSpeech = false;
+let voiceProcessedResultIndexes = new Set();
+elements.voiceLanguage.value = getInitialVoiceLanguage();
 let lastFocusedLineIndex = 0;
 const leaderboardPageSize = 25;
 const leaderboardState = {
@@ -1670,6 +1689,17 @@ function getInitialLanguage() {
   } catch (error) {
     console.error("Could not read the saved language preference.", error);
     return "hi";
+  }
+}
+
+function getInitialVoiceLanguage() {
+  const supportedVoiceLanguages = [...elements.voiceLanguage.options].map(option => option.value);
+  try {
+    const stored = localStorage.getItem(VOICE_LANGUAGE_KEY);
+    return supportedVoiceLanguages.includes(stored) ? stored : "hi-IN";
+  } catch (error) {
+    console.error("Could not read the saved voice language preference.", error);
+    return "hi-IN";
   }
 }
 
@@ -3134,6 +3164,7 @@ function updateVoiceButton() {
   const isListening = Boolean(voiceRecognition);
   elements.voiceToggle.disabled = voicePermissionPending;
   elements.voiceToggle.setAttribute("aria-pressed", String(isListening));
+  elements.voiceLanguage.disabled = voicePermissionPending || isListening;
   elements.voiceLabel.textContent = text(voicePermissionPending
     ? "voiceRequesting"
     : isListening ? "voiceStop" : "voiceStart");
@@ -3148,55 +3179,26 @@ function findEmptyVoiceLine(startIndex) {
   return -1;
 }
 
-function normalizeVoiceText(value) {
-  return value.normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+function normalizeVoiceTranscript(value) {
+  return value
+    .replace(/[ \t]+/g, " ")
+    .replace(/([,;:!?।॥])\1+/g, "$1")
+    .replace(/\.{2,}/g, ".")
+    .trim();
 }
 
-function mantraWordMatchScore(transcript, mantraText) {
-  const spokenWords = new Set(normalizeVoiceText(transcript).split(/\s+/).filter(Boolean));
-  const mantraWords = new Set(normalizeVoiceText(mantraText).split(/\s+/).filter(Boolean));
-  if (!spokenWords.size || !mantraWords.size) return 0;
-  let matches = 0;
-  mantraWords.forEach(word => {
-    if (spokenWords.has(word)) matches += 1;
-  });
-  return matches / mantraWords.size;
-}
-
-function levenshteinSimilarity(left, right) {
-  if (!left && !right) return 1;
-  if (!left || !right) return 0;
-  const rows = Array.from({ length: right.length + 1 }, (_, index) => index);
-  for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
-    let previous = rows[0];
-    rows[0] = leftIndex;
-    for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
-      const saved = rows[rightIndex];
-      const substitution = previous + (left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1);
-      rows[rightIndex] = Math.min(rows[rightIndex] + 1, rows[rightIndex - 1] + 1, substitution);
-      previous = saved;
-    }
-  }
-  return 1 - rows[right.length] / Math.max(left.length, right.length);
-}
-
-function isCompleteMantraSpoken(transcript) {
-  const selected = elements.mantra.value;
-  const expectedText = selected === "custom"
-    ? elements.custom.value.trim()
-    : elements.reference.textContent.trim();
-  const normalizedTranscript = normalizeVoiceText(transcript);
-  const normalizedExpected = normalizeVoiceText(expectedText);
-  if (!normalizedTranscript || !normalizedExpected) return false;
-
-  const transcriptLength = normalizedTranscript.length;
-  const expectedLength = normalizedExpected.length;
-  const lengthRatio = transcriptLength / expectedLength;
-  if (lengthRatio < 0.7 || lengthRatio > 1.35) return false;
-
-  const wordCoverage = mantraWordMatchScore(normalizedTranscript, normalizedExpected);
-  const characterSimilarity = levenshteinSimilarity(normalizedTranscript, normalizedExpected);
-  return wordCoverage >= 0.75 && (characterSimilarity >= 0.72 || normalizedTranscript === normalizedExpected);
+function appendVoiceTranscript(field, transcript) {
+  const cleanedTranscript = normalizeVoiceTranscript(transcript);
+  if (!cleanedTranscript) return "";
+  const separator = field.value && !/\s$/.test(field.value) ? " " : "";
+  const availableLength = field.maxLength < 0
+    ? cleanedTranscript.length
+    : field.maxLength - field.value.length - separator.length;
+  const insertedText = cleanedTranscript.slice(0, Math.max(0, availableLength));
+  if (!insertedText) return "";
+  field.value += `${separator}${insertedText}`;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  return insertedText;
 }
 
 function getMantraText(mantraId) {
@@ -3207,8 +3209,9 @@ function getMantraText(mantraId) {
 function voiceRecognitionErrorMessage(error) {
   switch (error) {
     case "not-allowed":
-    case "service-not-allowed":
       return text("voicePermission");
+    case "service-not-allowed":
+      return text("voiceServiceUnavailable");
     case "no-speech":
       return text("voiceNoSpeech");
     case "network":
@@ -3217,14 +3220,146 @@ function voiceRecognitionErrorMessage(error) {
       return text("voiceAudioCapture");
     case "language-not-supported":
       return text("voiceLanguageUnsupported");
+    case "aborted":
+      return text("voiceAborted");
     default:
       return text("voiceError");
   }
 }
 
-async function toggleVoiceTyping() {
+function startVoiceRecognition(language, isHindiFallback = false) {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    elements.voiceStatus.textContent = text("voiceUnsupported");
+    elements.voiceRetry.hidden = true;
+    return;
+  }
+  let recognition;
+  try {
+    recognition = new Recognition();
+  } catch (error) {
+    console.error("Could not create speech recognition.", error);
+    elements.voiceStatus.textContent = text("voiceError");
+    elements.voiceRetry.hidden = false;
+    updateVoiceButton();
+    return;
+  }
+
+  recognition.lang = language;
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+  voiceSessionError = null;
+  voiceStopRequested = false;
+  voiceRecognition = recognition;
+  elements.voiceRetry.hidden = true;
+  elements.micIndicator.classList.add("hidden");
+  elements.voiceStatus.textContent = isHindiFallback
+    ? text("voiceHindiFallback")
+    : text("voiceListening");
+  updateVoiceButton();
+
+  recognition.onstart = () => {
+    elements.micIndicator.classList.remove("hidden");
+    elements.voiceStatus.textContent = isHindiFallback
+      ? text("voiceHindiFallback")
+      : text("voiceListening");
+    updateVoiceButton();
+  };
+  recognition.onresult = event => {
+    let interimTranscript = "";
+    for (let index = 0; index < event.results.length; index += 1) {
+      const result = event.results[index];
+      const transcript = result[0] && result[0].transcript;
+      if (!transcript) continue;
+      const cleanedTranscript = normalizeVoiceTranscript(transcript);
+      if (!cleanedTranscript) continue;
+      voiceHasRecognizedSpeech = true;
+      if (result.isFinal) {
+        if (voiceProcessedResultIndexes.has(index)) continue;
+        voiceProcessedResultIndexes.add(index);
+        const fields = elements.lines.querySelectorAll("textarea");
+        const field = fields[voiceTargetIndex];
+        if (!field) continue;
+        const insertedText = appendVoiceTranscript(field, cleanedTranscript);
+        if (!insertedText) {
+          elements.voiceStatus.textContent = text("voiceFieldFull");
+          continue;
+        }
+        voiceFinalTranscript += `${voiceFinalTranscript ? " " : ""}${insertedText}`;
+        elements.voiceStatus.textContent = text("voiceWritten");
+      } else {
+        interimTranscript += `${interimTranscript ? " " : ""}${cleanedTranscript}`;
+      }
+    }
+    elements.voiceLiveText.textContent = normalizeVoiceTranscript(
+      `${voiceFinalTranscript}${voiceFinalTranscript && interimTranscript ? " " : ""}${interimTranscript}`
+    );
+  };
+  recognition.onerror = event => {
+    if (event.error === "aborted" && voiceStopRequested) return;
+    if (event.error === "language-not-supported" && language === "sa-IN" && !isHindiFallback) {
+      voiceSessionError = event.error;
+      voiceFallbackPending = true;
+      elements.voiceStatus.textContent = text("voiceHindiFallback");
+      return;
+    }
+    voiceSessionError = event.error;
+    elements.micIndicator.classList.add("hidden");
+    elements.voiceStatus.textContent = voiceRecognitionErrorMessage(event.error);
+    elements.voiceRetry.hidden = event.error === "language-not-supported";
+    showToast(elements.voiceStatus.textContent);
+  };
+  recognition.onnomatch = () => {
+    voiceSessionError = "no-speech";
+    elements.voiceStatus.textContent = text("voiceNoSpeech");
+    elements.voiceRetry.hidden = false;
+  };
+  recognition.onend = () => {
+    elements.micIndicator.classList.add("hidden");
+    if (voiceRecognition !== recognition) return;
+    voiceRecognition = null;
+    if (voiceFallbackPending) {
+      voiceFallbackPending = false;
+      startVoiceRecognition("hi-IN", true);
+      return;
+    }
+    if (!voiceSessionError) {
+      if (voiceFinalTranscript) {
+        elements.voiceStatus.textContent = text("voiceRecognized");
+      } else if (voiceHasRecognizedSpeech) {
+        elements.voiceStatus.textContent = text("voiceFieldFull");
+        elements.voiceRetry.hidden = false;
+      } else {
+        elements.voiceStatus.textContent = text("voiceNoSpeech");
+        elements.voiceRetry.hidden = false;
+      }
+    } else if (voiceSessionError !== "language-not-supported") {
+      elements.voiceRetry.hidden = false;
+    }
+    updateVoiceButton();
+  };
+
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error("Could not start speech recognition.", error);
+    if (voiceRecognition === recognition) voiceRecognition = null;
+    elements.micIndicator.classList.add("hidden");
+    const message = error.name === "NotAllowedError" || error.name === "SecurityError"
+      ? text("voicePermission")
+      : text("voiceError");
+    elements.voiceStatus.textContent = message;
+    elements.voiceRetry.hidden = false;
+    updateVoiceButton();
+  }
+}
+
+function toggleVoiceTyping() {
   if (voicePermissionPending) return;
   if (voiceRecognition) {
+    voiceStopRequested = true;
+    elements.voiceRetry.hidden = true;
     voiceRecognition.stop();
     return;
   }
@@ -3232,6 +3367,7 @@ async function toggleVoiceTyping() {
   if (!Recognition) {
     showToast(text("voiceUnsupported"));
     elements.voiceStatus.textContent = text("voiceUnsupported");
+    elements.voiceRetry.hidden = true;
     return;
   }
   const lineFields = elements.lines.querySelectorAll("textarea");
@@ -3244,93 +3380,18 @@ async function toggleVoiceTyping() {
 
   voicePermissionPending = true;
   updateVoiceButton();
-  try {
-    if (navigator.permissions && navigator.permissions.query) {
-      try {
-        const microphonePermission = await navigator.permissions.query({ name: "microphone" });
-        if (microphonePermission.state === "denied") {
-          elements.voiceStatus.textContent = text("voicePermission");
-          showToast(text("voicePermission"));
-          return;
-        }
-      } catch (error) {
-        console.info("Microphone permission state is not available in this browser.", error);
-      }
-    }
-
-    const recognition = new Recognition();
-    recognition.lang = languages[currentLanguage] || "hi-IN";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.onstart = () => {
-      elements.micIndicator.classList.remove("hidden");
-      elements.voiceStatus.textContent = text("voiceListening");
-      updateVoiceButton();
-    };
-    recognition.onresult = event => {
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        if (!event.results[index].isFinal) continue;
-        const transcript = event.results[index][0].transcript.trim();
-        if (!transcript) continue;
-        const matchedMantra = isCompleteMantraSpoken(transcript);
-        if (!matchedMantra) {
-          elements.voiceStatus.textContent = text("voiceIncomplete");
-          showToast(text("voiceIncomplete"));
-          recognition.stop();
-          break;
-        }
-        const writtenText = elements.mantra.value === "custom"
-          ? elements.custom.value.trim()
-          : elements.reference.textContent.trim();
-        const fields = elements.lines.querySelectorAll("textarea");
-        const field = fields[voiceTargetIndex];
-        if (!field) break;
-        field.value = `${field.value.trim()}${field.value.trim() ? " " : ""}${writtenText}`.slice(0, field.maxLength);
-        field.dispatchEvent(new Event("input", { bubbles: true }));
-        elements.voiceStatus.textContent = text("voiceWritten");
-        recognition.stop();
-        break;
-      }
-    };
-    recognition.onerror = event => {
-      elements.micIndicator.classList.add("hidden");
-      if (event.error === "aborted") return;
-      const message = voiceRecognitionErrorMessage(event.error);
-      elements.voiceStatus.textContent = message;
-      showToast(message);
-    };
-    recognition.onend = () => {
-      elements.micIndicator.classList.add("hidden");
-      if (voiceRecognition !== recognition) return;
-      voiceRecognition = null;
-      if (elements.voiceStatus.textContent === text("voiceListening")
-          || elements.voiceStatus.textContent === text("voiceWritten")
-          || elements.voiceStatus.textContent === text("voiceCorrected")) {
-        elements.voiceStatus.textContent = text("voiceStopped");
-      }
-      updateVoiceButton();
-    };
-    voiceRecognition = recognition;
-    updateVoiceButton();
-    recognition.start();
-  } catch (error) {
-    console.error("Could not start speech recognition.", error);
-    elements.micIndicator.classList.add("hidden");
-    if (voiceRecognition) {
-      voiceRecognition = null;
-      const message = error.name === "NotAllowedError" || error.name === "SecurityError"
-        ? text("voicePermission")
-        : text("voiceError");
-      elements.voiceStatus.textContent = message;
-      showToast(message);
-    } else {
-      elements.voiceStatus.textContent = text("voiceError");
-      showToast(text("voiceError"));
-    }
-  } finally {
-    voicePermissionPending = false;
-    updateVoiceButton();
-  }
+  elements.voiceStatus.textContent = text("voiceRequesting");
+  elements.voiceRetry.hidden = true;
+  voiceFallbackPending = false;
+  voiceSessionError = null;
+  voiceStopRequested = false;
+  voiceFinalTranscript = "";
+  voiceHasRecognizedSpeech = false;
+  voiceProcessedResultIndexes = new Set();
+  elements.voiceLiveText.textContent = "";
+  startVoiceRecognition(elements.voiceLanguage.value || "hi-IN");
+  voicePermissionPending = false;
+  updateVoiceButton();
 }
 
 function getActivePage() {
@@ -3766,7 +3827,8 @@ document.addEventListener("click", event => {
       locationStatusKey = "";
       if (elements.locationPromptDialog.open) elements.locationPromptDialog.close();
       break;
-    case "voice": toggleVoiceTyping(); break;
+    case "voice":
+    case "voice-retry": toggleVoiceTyping(); break;
     case "streak-month-prev":
       streakMonthCursor = new Date(Date.UTC(streakMonthCursor.getUTCFullYear(), streakMonthCursor.getUTCMonth() - 1, 1));
       renderStreakDashboard();
@@ -3779,6 +3841,13 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
+elements.voiceLanguage.addEventListener("change", event => {
+  try {
+    localStorage.setItem(VOICE_LANGUAGE_KEY, event.target.value);
+  } catch (error) {
+    console.error("Could not save the voice language preference.", error);
+  }
+});
 elements.leaderboardSearch.addEventListener("input", () => {
   const search = elements.leaderboardSearch.value;
   elements.leaderboardClearSearch.hidden = !search;
