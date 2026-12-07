@@ -3,6 +3,8 @@
 (function () {
   const authLink = document.getElementById("authLink");
   const profileMenu = document.getElementById("profileMenu");
+  const profileSummary = document.getElementById("profileSummary");
+  const profileCloseButton = document.getElementById("profileCloseButton");
   const profileFields = document.getElementById("profileFields");
   const authWelcome = document.getElementById("authWelcome");
   const authStatus = document.getElementById("authStatus");
@@ -157,6 +159,11 @@
     } finally {
       signOutButton.disabled = false;
     }
+  });
+
+  profileCloseButton.addEventListener("click", () => {
+    profileMenu.open = false;
+    profileSummary.focus();
   });
 
   window.addEventListener("mantra:languagechange", renderProfileSummary);

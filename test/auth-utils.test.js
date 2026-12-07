@@ -67,6 +67,22 @@ test("profile menu label is connected to profile translations", () => {
   }
 });
 
+test("profile popover has an accessible close button that returns focus to its trigger", () => {
+  for (const file of ["index.html", "index (1).html"]) {
+    const html = fs.readFileSync(require.resolve(`../${file}`), "utf8");
+    assert.match(
+      html,
+      /<button id="profileCloseButton" class="profile-close-button" type="button" aria-label="Close profile" title="Close profile">×<\/button>/
+    );
+  }
+
+  const controller = fs.readFileSync(require.resolve("../auth-client-home.js"), "utf8");
+  assert.match(
+    controller,
+    /profileCloseButton\.addEventListener\("click", \(\) => \{\s*profileMenu\.open = false;\s*profileSummary\.focus\(\);\s*\}\);/
+  );
+});
+
 test("home page keeps only the header language selector", () => {
   for (const file of ["index.html", "index (1).html"]) {
     const html = fs.readFileSync(require.resolve(`../${file}`), "utf8");
