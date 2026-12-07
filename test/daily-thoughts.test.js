@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
 const {
   thoughts,
   sectionTranslations,
+  thoughtsByLanguage,
   thoughtTranslationsByLanguage,
   getThoughtForDate,
   getLocalizedContent
@@ -61,15 +62,41 @@ test("daily thought section copy exists for every language selector option", () 
   }
 });
 
-test("untranslated thought entries fall back to the same date's Hindi thought", () => {
-  const date = new Date(2026, 5, 15, 12);
-  const localized = getLocalizedContent(date, "en");
+test("daily thoughts are fully translated for every interface language", () => {
+  for (const language of Object.keys(sectionTranslations)) {
+    const localizedThoughts = thoughtsByLanguage[language];
+    assert.ok(Array.isArray(localizedThoughts), `${language} thought list`);
+    assert.equal(localizedThoughts.length, thoughts.length, `${language} thought count`);
+    assert.ok(
+      localizedThoughts.every(thought => typeof thought === "string" && thought.trim()),
+      `${language} thoughts must all be non-empty`
+    );
+    if (language !== "hi") {
+      assert.ok(
+        localizedThoughts.every((thought, index) => thought !== thoughts[index]),
+        `${language} must not fall back to Hindi`
+      );
+    }
+  }
+});
 
-  assert.equal(localized.heading, sectionTranslations.en.heading);
-  assert.equal(localized.subtitle, sectionTranslations.en.subtitle);
-  assert.equal(localized.thought, getThoughtForDate(date));
-  assert.equal(localized.thoughtLanguage, "hi");
-  assert.equal(localized.isThoughtFallback, true);
+test("daily selection returns each date's thought in every selected language", () => {
+  const start = new Date(2026, 0, 1, 12);
+  for (let offset = 0; offset < thoughts.length; offset += 1) {
+    const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset, 12);
+    const index = thoughts.indexOf(getThoughtForDate(date));
+    for (const language of Object.keys(sectionTranslations)) {
+      const localized = getLocalizedContent(date, language);
+      const expectedLanguage = language === "other" ? "en" : language;
+      assert.equal(
+        localized.thought,
+        thoughtsByLanguage[expectedLanguage][index],
+        `${date.toDateString()} ${language}`
+      );
+      assert.equal(localized.thoughtLanguage, expectedLanguage);
+      assert.equal(localized.isThoughtFallback, false);
+    }
+  }
 });
 
 test("the prompt's example thought is translated for every selector language", () => {

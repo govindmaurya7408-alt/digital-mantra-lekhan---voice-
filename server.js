@@ -17,6 +17,10 @@ const files = {
   "/auth-client-home.js": { name: "auth-client-home.js", type: "text/javascript; charset=utf-8" },
   "/profile-client.js": { name: "profile-client.js", type: "text/javascript; charset=utf-8" },
   "/local-time.js": { name: "local-time.js", type: "text/javascript; charset=utf-8" },
+  "/daily-thought-translations.js": {
+    name: path.join("dist", "daily-thought-translations.js"),
+    type: "text/javascript; charset=utf-8"
+  },
   "/daily-thoughts.js": { name: "daily-thoughts.js", type: "text/javascript; charset=utf-8" },
   "/streak-system.js": { name: "streak-system.js", type: "text/javascript; charset=utf-8" },
   "/leaderboard-i18n.js": { name: "leaderboard-i18n.js", type: "text/javascript; charset=utf-8" },

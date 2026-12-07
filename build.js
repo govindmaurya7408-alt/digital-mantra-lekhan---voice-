@@ -23,6 +23,13 @@ const files = [
   { source: "mantra-lekhan-logo.png", output: "mantra-lekhan-logo.png" },
   { source: "privacy.html", output: "privacy.html" }
 ];
+const thoughtTranslationFiles = [
+  "daily-thought-translations-a.json",
+  "daily-thought-translations-b.json",
+  "daily-thought-translations-c.json",
+  "daily-thought-translations-d.json",
+  "daily-thought-translations-e.json"
+];
 
 fs.rmSync(outputDirectory, { recursive: true, force: true });
 fs.mkdirSync(outputDirectory, { recursive: true });
@@ -30,5 +37,26 @@ fs.mkdirSync(outputDirectory, { recursive: true });
 for (const file of files) {
   fs.copyFileSync(path.join(__dirname, file.source), path.join(outputDirectory, file.output));
 }
+
+const thoughtTranslations = Object.assign({}, ...thoughtTranslationFiles.map(file => (
+  JSON.parse(fs.readFileSync(path.join(__dirname, file), "utf8"))
+)));
+const expectedThoughtCount = require("./daily-thoughts.js").thoughts.length;
+const expectedLocales = [
+  "en", "sa", "bn", "as", "gu", "mr", "pa", "or", "ta", "te", "kn",
+  "ml", "ur", "ks", "kok", "sd", "doi", "mai", "mni", "brx", "sat", "ne"
+];
+for (const language of expectedLocales) {
+  const translations = thoughtTranslations[language];
+  if (!Array.isArray(translations) || translations.length !== expectedThoughtCount
+      || translations.some(translation => typeof translation !== "string" || !translation.trim())) {
+    throw new Error(`Daily thought translations for "${language}" must contain ${expectedThoughtCount} non-empty strings.`);
+  }
+}
+fs.writeFileSync(
+  path.join(outputDirectory, "daily-thought-translations.js"),
+  `window.MantraDailyThoughtTranslations = ${JSON.stringify(thoughtTranslations)};\n`,
+  "utf8"
+);
 
 console.log(`Built static site in ${outputDirectory}`);

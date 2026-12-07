@@ -3,6 +3,17 @@
 (function (root) {
   const localTime = root && root.MantraLocalTime
     || (typeof require === "function" ? require("./local-time.js") : null);
+  const completeThoughtTranslations = root && root.MantraDailyThoughtTranslations
+    || (typeof require === "function"
+      ? Object.assign(
+        {},
+        require("./daily-thought-translations-a.json"),
+        require("./daily-thought-translations-b.json"),
+        require("./daily-thought-translations-c.json"),
+        require("./daily-thought-translations-d.json"),
+        require("./daily-thought-translations-e.json")
+      )
+      : {});
   const thoughtGroups = [
     [
       "धैर्य मन को ठहराव देता है और सही दिशा दिखाता है।",
@@ -415,7 +426,20 @@
     ne: { heading: "आजको आध्यात्मिक विचार", subtitle: "हरेक दिन नयाँ प्रेरणा" },
     other: { heading: "Today's Spiritual Thought", subtitle: "A new inspiration every day" }
   });
-  const thoughtsByLanguage = Object.freeze({ hi: thoughts });
+  const thoughtsByLanguage = Object.freeze(Object.keys({
+    ...completeThoughtTranslations,
+    other: completeThoughtTranslations.en
+  }).reduce((localizedThoughts, language) => {
+    const translatedThoughts = language === "hi"
+      ? thoughts
+      : language === "other"
+        ? completeThoughtTranslations.en
+        : completeThoughtTranslations[language];
+    if (Array.isArray(translatedThoughts)) {
+      localizedThoughts[language] = Object.freeze(translatedThoughts.slice());
+    }
+    return localizedThoughts;
+  }, { hi: Object.freeze(thoughts) }));
   const thoughtTranslationsByLanguage = Object.freeze({
     hi: Object.freeze({}),
     en: Object.freeze({
