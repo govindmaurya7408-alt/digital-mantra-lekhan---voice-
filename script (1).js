@@ -2348,6 +2348,22 @@ async function syncAccountPages(user) {
   renderAccountDashboard();
   try {
     const client = await getAccountClient();
+    const pendingPages = pages.filter(page => !page.isCloud && page.syncUserId === user.id);
+    if (pendingPages.length) {
+      try {
+        await upsertAccountPages(client, pendingPages.map(page => accountPageRecord(user.id, page)));
+        if (sequence !== cloudLoadSequence || cloudAccountId !== user.id) return;
+        pendingPages.forEach(page => {
+          page.isCloud = true;
+          delete page.syncUserId;
+        });
+        storePages();
+      } catch (error) {
+        console.error("Could not retry syncing pending mantra pages to the user's account.", error);
+        showToast(text("cloudSaveError"));
+      }
+    }
+
     const { data, error } = await client
       .from("mantra_pages")
       .select("id,title,page_number,mantra_id,custom_mantra,language,lines,created_at,updated_at")
@@ -2358,10 +2374,7 @@ async function syncAccountPages(user) {
     const localPages = pages.filter(page => !page.isCloud);
     const cloudPages = data.map(pageFromAccountRecord);
     const cloudIds = new Set(cloudPages.map(page => page.id));
-    const pendingPages = localPages.filter(page => page.syncUserId === user.id);
-    const pendingIds = new Set(pendingPages.map(page => page.id));
-    pages = [...pendingPages, ...cloudPages.filter(page => !pendingIds.has(page.id)),
-      ...localPages.filter(page => page.syncUserId !== user.id && !cloudIds.has(page.id))]
+    pages = [...cloudPages, ...localPages.filter(page => !cloudIds.has(page.id))]
       .sort((left, right) => Date.parse(right.updatedAt || right.createdAt) - Date.parse(left.updatedAt || left.createdAt));
     renderSavedPages();
   } catch (error) {
