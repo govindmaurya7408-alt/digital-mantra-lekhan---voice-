@@ -1432,8 +1432,6 @@ const elements = {
     home: document.getElementById("homeView"),
     writer: document.getElementById("writerView"),
     saved: document.getElementById("savedView"),
-    leaderboard: document.getElementById("leaderboardView"),
-    profile: document.getElementById("profileView"),
     about: document.getElementById("aboutView")
   },
   language: document.getElementById("languageSelect"),
@@ -1471,27 +1469,6 @@ const elements = {
   saveStatus: document.getElementById("saveStatus"),
   savedList: document.getElementById("savedPagesList"),
   savedEmpty: document.getElementById("savedEmpty"),
-  leaderboardTopCards: document.getElementById("leaderboardTopCards"),
-  leaderboardPersonalCard: document.getElementById("leaderboardPersonalCard"),
-  leaderboardPersonalMessage: document.getElementById("leaderboardPersonalMessage"),
-  leaderboardPersonalStats: document.getElementById("leaderboardPersonalStats"),
-  leaderboardSearchMismatch: document.getElementById("leaderboardSearchMismatch"),
-  leaderboardFindButton: document.getElementById("leaderboardFindButton"),
-  leaderboardSearch: document.getElementById("leaderboardSearch"),
-  leaderboardClearSearch: document.getElementById("leaderboardClearSearch"),
-  leaderboardStatus: document.getElementById("leaderboardStatus"),
-  leaderboardLoading: document.getElementById("leaderboardLoading"),
-  leaderboardError: document.getElementById("leaderboardError"),
-  leaderboardRows: document.getElementById("leaderboardRows"),
-  leaderboardEmpty: document.getElementById("leaderboardEmpty"),
-  leaderboardEmptyTitle: document.getElementById("leaderboardEmptyTitle"),
-  leaderboardEmptyDescription: document.getElementById("leaderboardEmptyDescription"),
-  leaderboardLoadMore: document.getElementById("leaderboardLoadMore"),
-  accountDashboard: document.getElementById("accountDashboard"),
-  dashboardGreeting: document.getElementById("dashboardGreeting"),
-  dashboardPageCount: document.getElementById("dashboardPageCount"),
-  dashboardLineCount: document.getElementById("dashboardLineCount"),
-  importLocalPages: document.getElementById("importLocalPagesButton"),
   storageNotices: [...document.querySelectorAll(".storage-notice")],
   toast: document.getElementById("toast"),
   pasteBlockedDialog: document.getElementById("pasteBlockedDialog"),
@@ -2450,37 +2427,43 @@ function storeDraft(page) {
   }
 }
 
-async function syncCustomMantras(user) {
-  const sequence = ++customMantraLoadSequence;
-  customMantraAccountId = user ? user.id : null;
-  customMantrasLoadedForAccount = false;
-  savedCustomMantras = [];
-  renderCustomMantraOptions();
-  if (!user) return;
+const CUSTOM_MANTRAS_KEY = "mantraLekhan.customMantras.v1";
 
+function loadLocalCustomMantras() {
   try {
-    const client = await getAccountClient();
-    const { data, error } = await client
-      .from("custom_mantras")
-      .select("mantra")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true });
-    if (error) throw error;
-    if (sequence !== customMantraLoadSequence || customMantraAccountId !== user.id) return;
-    if (!Array.isArray(data) || data.some(record => !record
-      || typeof record.mantra !== "string"
-      || !record.mantra.trim()
-      || record.mantra.length > 500)) {
-      throw new Error("Saved custom mantra data has an unexpected format.");
-    }
-
-    savedCustomMantras = data.map(record => record.mantra.trim());
-    customMantrasLoadedForAccount = true;
-    renderCustomMantraOptions();
+    const raw = localStorage.getItem(CUSTOM_MANTRAS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter(m => typeof m === "string" && m.trim()) : [];
   } catch (error) {
-    if (sequence !== customMantraLoadSequence || customMantraAccountId !== user.id) return;
-    console.error("Could not load the user's custom mantras.", error);
-    showToast(text("customMantraLoadError"));
+    console.error("Could not load saved custom mantras.", error);
+    return [];
+  }
+}
+
+function storeLocalCustomMantras() {
+  try {
+    localStorage.setItem(CUSTOM_MANTRAS_KEY, JSON.stringify(savedCustomMantras));
+  } catch (error) {
+    console.error("Could not save custom mantras.", error);
+  }
+}
+
+async function syncCustomMantras() {
+  savedCustomMantras = loadLocalCustomMantras();
+  renderCustomMantraOptions();
+  try {
+    const response = await fetch("/api/custom-mantras");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (Array.isArray(data.mantras)) {
+      const merged = new Set([...savedCustomMantras, ...data.mantras]);
+      savedCustomMantras = [...merged];
+      storeLocalCustomMantras();
+      renderCustomMantraOptions();
+    }
+  } catch (error) {
+    console.warn("Could not sync custom mantras from MongoDB.", error);
   }
 }
 
@@ -2504,47 +2487,22 @@ async function saveCustomMantra() {
     elements.custom.focus();
     return;
   }
-  const profileState = window.MantraProfileState;
-  const user = profileState && profileState.user;
-  if (!user) {
-    showToast(text("customMantraLoginRequired"));
-    return;
-  }
-  if (customMantraAccountId !== user.id || !customMantrasLoadedForAccount) {
-    showToast(text("customMantraLoadError"));
-    return;
-  }
   if (savedCustomMantras.includes(mantra)) {
     showToast(text("customMantraAlreadySaved"));
     return;
   }
-
+  savedCustomMantras.push(mantra);
+  storeLocalCustomMantras();
+  renderCustomMantraOptions();
+  showToast(text("customMantraSaved"));
   try {
-    const client = await getAccountClient();
-    if (customMantraAccountId !== user.id
-      || !window.MantraProfileState
-      || !window.MantraProfileState.user
-      || window.MantraProfileState.user.id !== user.id) {
-      throw new Error("The signed-in account changed before the custom mantra was saved.");
-    }
-    const { error } = await client
-      .from("custom_mantras")
-      .insert({ user_id: user.id, mantra });
-    if (customMantraAccountId !== user.id
-      || !window.MantraProfileState
-      || !window.MantraProfileState.user
-      || window.MantraProfileState.user.id !== user.id) return;
-    if (error && error.code === "23505") {
-      showToast(text("customMantraAlreadySaved"));
-      return;
-    }
-    if (error) throw error;
-    savedCustomMantras.push(mantra);
-    renderCustomMantraOptions();
-    showToast(text("customMantraSaved"));
+    await fetch("/api/custom-mantras", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mantra })
+    });
   } catch (error) {
-    console.error("Could not save the user's custom mantra.", error);
-    if (customMantraAccountId === user.id) showToast(text("customMantraSaveError"));
+    console.warn("Could not save custom mantra to MongoDB.", error);
   }
 }
 
@@ -3553,25 +3511,65 @@ async function saveActivePage() {
   page.isSaved = true;
   page.isDirty = false;
   page.isDraftSaved = false;
-  const user = currentAccountUser();
-  if (user) {
-    try {
-      await saveAccountPage(page, user);
-      delete page.syncUserId;
-      storePages();
-      showToast(text("cloudSaveSuccess"));
-    } catch (error) {
-      console.error("Could not save the mantra page to the user's account.", error);
-      page.isCloud = false;
-      page.syncUserId = user.id;
-      storePages();
-      showToast(text("cloudSaveError"));
-    }
-  } else if (draftCleared) {
+  savePageToMongo(page);
+  if (draftCleared) {
     showToast(text("saveSuccess"));
   }
   updateSaveStatus(page);
   renderSavedPages();
+}
+
+async function syncPagesFromMongo() {
+  try {
+    const response = await fetch("/api/pages");
+    if (!response.ok) return;
+    const data = await response.json();
+    if (!Array.isArray(data.pages)) return;
+    const byId = new Map(pages.map(page => [page.id, page]));
+    for (const remote of data.pages) {
+      const local = byId.get(remote.id);
+      if (!local || Date.parse(remote.updatedAt || remote.createdAt) >= Date.parse(local.updatedAt || local.createdAt)) {
+        byId.set(remote.id, { ...remote, isSaved: true, isDirty: false });
+      }
+    }
+    pages = [...byId.values()]
+      .sort((left, right) => Date.parse(right.updatedAt || right.createdAt) - Date.parse(left.updatedAt || left.createdAt));
+    storePages();
+    renderSavedPages();
+  } catch (error) {
+    console.warn("Could not sync pages from MongoDB.", error);
+  }
+}
+
+async function savePageToMongo(page) {
+  try {
+    await fetch("/api/pages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: page.id,
+        title: page.title,
+        pageNumber: page.pageNumber,
+        mantraId: page.mantraId,
+        customMantra: page.customMantra,
+        language: page.language,
+        lines: page.lines,
+        localTimezone: activeTimeZone,
+        createdAt: page.createdAt,
+        updatedAt: page.updatedAt
+      })
+    });
+  } catch (error) {
+    console.warn("Could not save page to MongoDB.", error);
+  }
+}
+
+async function deletePageFromMongo(id) {
+  try {
+    await fetch(`/api/pages?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  } catch (error) {
+    console.warn("Could not delete page from MongoDB.", error);
+  }
 }
 
 function openPage(id) {
@@ -3687,10 +3685,7 @@ async function handleSavedAction(event) {
   const page = pages.find(item => item.id === button.dataset.pageId);
   if (!page) return;
   if (button.dataset.pageAction === "open") {
-    window.MantraAuthClient.withSignedInUser(
-      () => openPage(page.id),
-      { type: "open", pageId: page.id }
-    );
+    openPage(page.id);
   }
   if (button.dataset.pageAction === "rename") {
     const nextTitle = window.prompt(text("renamePrompt"), page.title);
@@ -3788,28 +3783,12 @@ document.addEventListener("click", event => {
   if (!action) return;
   switch (action.dataset.action) {
     case "start":
-      window.MantraAuthClient.withSignedInUser(startNewPage, { type: "start" });
+      startNewPage();
       break;
     case "save": saveActivePage(); break;
-    case "import-local-pages": importBrowserPages(); break;
     case "clear": clearPage(); break;
     case "save-custom-mantra": saveCustomMantra(); break;
-    case "leaderboard-refresh":
-      loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
-      break;
-    case "leaderboard-clear-search":
-      elements.leaderboardSearch.value = "";
-      loadLeaderboardSnapshot({ search: "", offset: 0 });
-      break;
-    case "leaderboard-load-more":
-      loadLeaderboardSnapshot({
-        search: leaderboardState.search,
-        offset: leaderboardState.offset + leaderboardState.entries.length,
-        append: true
-      });
-      break;
-    case "leaderboard-find": findLeaderboardUser(); break;
-    case "enable-location": requestUserLocation(currentAccountUser()); break;
+    case "enable-location": requestUserLocation(null); break;
     case "location-later":
       locationStatusKey = "";
       if (elements.locationPromptDialog.open) elements.locationPromptDialog.close();
@@ -3828,15 +3807,6 @@ document.addEventListener("click", event => {
 });
 
 elements.language.addEventListener("change", event => setLanguage(event.target.value));
-elements.leaderboardSearch.addEventListener("input", () => {
-  const search = elements.leaderboardSearch.value;
-  elements.leaderboardClearSearch.hidden = !search;
-  leaderboardState.requestSequence += 1;
-  if (leaderboardSearchTimer) window.clearTimeout(leaderboardSearchTimer);
-  leaderboardSearchTimer = window.setTimeout(() => {
-    loadLeaderboardSnapshot({ search, offset: 0 });
-  }, 250);
-});
 elements.themeToggle.addEventListener("click", toggleTheme);
 elements.title.addEventListener("input", () => {
   elements.title.setCustomValidity("");
@@ -3859,29 +3829,6 @@ elements.custom.addEventListener("input", () => {
 });
 restrictClipboard(elements.custom);
 elements.savedList.addEventListener("click", handleSavedAction);
-window.addEventListener("mantra:profile-session", event => {
-  const user = event.detail && event.detail.user;
-  updateTimeZonePreferenceFromProfile(user, event.detail && event.detail.profile);
-  handleLocationLogin(
-    user,
-    event.detail && event.detail.profile,
-    event.detail && event.detail.error
-  ).catch(error => {
-    console.error("Could not check the location setup for the signed-in user.", error);
-  });
-  streakStore = null;
-  streakScope = null;
-  renderStreakDashboard();
-  renderAccountDashboard();
-  syncCustomMantras(user);
-  if (!elements.views.leaderboard.classList.contains("hidden")) {
-    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
-  }
-  syncAccountPages(user).catch(error => {
-    console.error("Could not synchronize the user's saved mantra pages.", error);
-    showToast(text("cloudLoadError"));
-  });
-});
 window.addEventListener("storage", event => {
   if (!streakStore || !event.key || !event.key.startsWith(`${streakStore.storageKey}.day.`)) return;
   try {
@@ -3892,28 +3839,8 @@ window.addEventListener("storage", event => {
     showToast(text("streakStorageError"));
   }
 });
-window.addEventListener("mantra:profile-updated", event => {
-  updateTimeZonePreferenceFromProfile(event.detail.user, event.detail.profile);
-  renderAccountDashboard();
-});
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !elements.views.leaderboard.classList.contains("hidden")) {
-    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
-  }
-});
-
-updateTimeZonePreferenceFromProfile(
-  currentAccountUser(),
-  window.MantraProfileState && window.MantraProfileState.profile
-);
-handleLocationLogin(
-  currentAccountUser(),
-  window.MantraProfileState && window.MantraProfileState.profile,
-  window.MantraProfileState && window.MantraProfileState.error
-).catch(error => {
-  console.error("Could not check the location setup for the signed-in user.", error);
-});
-renderCustomMantraOptions();
+syncCustomMantras();
+syncPagesFromMongo();
 applyTheme(currentTheme);
 translateInterface();
 ensureStreakStore();
@@ -3921,28 +3848,11 @@ makeLines();
 renderStreakDashboard();
 renderSavedPages();
 if (new URLSearchParams(window.location.search).get("continue") === "write") {
-  window.MantraAuthClient.withSignedInUser(() => {
-    const pendingAction = window.MantraAuthClient.consumePendingWrite();
-    if (pendingAction && pendingAction.type === "open") {
-      openPage(pendingAction.pageId);
-    } else if (pendingAction && pendingAction.type === "resume" && !loadDraft() && pages.length) {
-      const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
-      openPage(mostRecent.id);
-    } else {
-      startNewPage();
-    }
-  });
+  startNewPage();
 } else if (new URLSearchParams(window.location.search).get("view") === "dashboard") {
   showView("saved");
 }
-syncAccountPages(currentAccountUser());
 window.setInterval(updateClock, 1000);
-leaderboardRefreshTimer = window.setInterval(() => {
-  if (!document.hidden && !elements.views.leaderboard.classList.contains("hidden")
-      && !leaderboardState.loading) {
-    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
-  }
-}, 60000);
 window.addEventListener("beforeunload", event => {
   const page = getActivePage();
   if (!page || !page.isDirty || page.isDraftSaved) return;

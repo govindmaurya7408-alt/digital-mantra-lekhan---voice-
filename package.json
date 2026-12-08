@@ -6,5 +6,8 @@
     "build": "node build.js",
     "start": "npm run build && node --env-file-if-exists=.env server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0"
   }
 }

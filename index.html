@@ -18,23 +18,9 @@
       <button class="nav-link active" type="button" data-view="home" data-i18n="home">Home</button>
       <button class="nav-link" type="button" data-action="start" data-i18n="start">Start Mantra Lekhan</button>
       <button class="nav-link" type="button" data-view="saved" data-i18n="saved">My Saved Pages</button>
-      <button id="profileNav" class="nav-link" type="button" data-view="profile" data-profile-i18n="profileTab" hidden>Profile</button>
       <button class="nav-link" type="button" data-view="about" data-i18n="about">About</button>
     </nav>
     <div class="header-controls">
-      <span id="authWelcome" class="auth-welcome" hidden></span>
-      <details id="profileMenu" class="profile-menu" hidden>
-        <summary id="profileSummary" data-profile-i18n="profileTab">My profile</summary>
-        <div class="profile-popover">
-          <div class="profile-popover-header">
-            <button id="profileCloseButton" class="profile-close-button" type="button" aria-label="Close profile" title="Close profile">×</button>
-          </div>
-          <div id="profileFields" class="profile-fields"></div>
-          <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
-          <button id="signOutButton" class="quiet-button" type="button">Sign out</button>
-        </div>
-      </details>
-      <a id="authLink" class="account-link" href="auth.html">Sign in</a>
       <label class="language-control">
         <span class="sr-only" data-i18n="language">Language</span>
         <select id="languageSelect" aria-label="भाषा" data-i18n-aria="language">
@@ -149,91 +135,6 @@
       <p class="storage-notice" data-i18n="storageNotice">Your pages are saved only in this browser. Clearing site data may erase them.</p>
     </section>
 
-    <section class="view profile-view hidden" id="profileView">
-      <div class="page-heading">
-        <div>
-          <p class="eyebrow" data-profile-i18n="profileTab">PROFILE</p>
-          <h1 data-profile-i18n="profileTitle">My Profile</h1>
-        </div>
-      </div>
-      <p class="section-intro" data-profile-i18n="profileIntro">Your personal information is private to your account.</p>
-      <div class="profile-layout">
-        <form id="profileForm" class="profile-card" novalidate>
-          <h2 data-profile-i18n="profileDetailsTitle">Personal information</h2>
-          <div class="profile-form-grid">
-            <label class="profile-field">
-              <span data-profile-i18n="profileFirstName">First name</span>
-              <input name="firstName" type="text" maxlength="80" required autocomplete="given-name">
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileMiddleName">Middle name</span>
-              <input name="middleName" type="text" maxlength="80" autocomplete="additional-name">
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileLastName">Last name</span>
-              <input name="lastName" type="text" maxlength="80" required autocomplete="family-name">
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileMobile">Mobile number</span>
-              <input name="mobileNumber" type="tel" maxlength="24" required autocomplete="tel">
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileGender">Gender</span>
-              <select name="gender" required>
-                <option value="Male" data-profile-i18n="genderMale">Male</option>
-                <option value="Female" data-profile-i18n="genderFemale">Female</option>
-                <option value="Other" data-profile-i18n="genderOther">Other</option>
-                <option value="Prefer not to say" data-profile-i18n="genderPreferNot">Prefer not to say</option>
-              </select>
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileBirthDate">Date of birth</span>
-              <input id="profileBirthDate" name="dateOfBirth" type="date" required>
-            </label>
-            <label class="profile-field">
-              <span data-profile-i18n="profileAge">Age</span>
-              <input id="profileAge" type="text" readonly>
-            </label>
-            <label class="profile-field profile-field-wide">
-              <span data-profile-i18n="profileEmail">Email address</span>
-              <input id="profileEmail" type="email" readonly autocomplete="email">
-            </label>
-          </div>
-          <p id="profileSaveStatus" class="profile-form-status" role="status" aria-live="polite"></p>
-          <button class="primary-button profile-submit" type="submit" data-profile-i18n="profileSave">Save profile</button>
-        </form>
-
-        <form id="profilePasswordForm" class="profile-card profile-password-card" novalidate>
-          <h2 data-profile-i18n="profilePasswordTitle">Change password</h2>
-          <p class="profile-password-help" data-profile-i18n="profilePasswordHelp">Your password is never shown or stored in your profile. Verify your current password to choose a new one.</p>
-          <label class="profile-field">
-            <span data-profile-i18n="profileCurrentPassword">Current password</span>
-            <span class="password-control">
-              <input id="profileCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
-              <button class="password-toggle" type="button" data-profile-password-toggle="profileCurrentPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="profileShowPassword">Show</button>
-            </span>
-          </label>
-          <label class="profile-field">
-            <span data-profile-i18n="profileNewPassword">New password</span>
-            <span class="password-control">
-              <input id="profileNewPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="8">
-              <button class="password-toggle" type="button" data-profile-password-toggle="profileNewPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="profileShowPassword">Show</button>
-            </span>
-          </label>
-          <label class="profile-field">
-            <span data-profile-i18n="profileConfirmPassword">Confirm new password</span>
-            <span class="password-control">
-              <input id="profileConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8">
-              <button class="password-toggle" type="button" data-profile-password-toggle="profileConfirmPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="profileShowPassword">Show</button>
-            </span>
-          </label>
-          <p id="profilePasswordStatus" class="profile-form-status" role="status" aria-live="polite"></p>
-          <button class="primary-button profile-submit" type="submit" data-profile-i18n="profilePasswordSave">Update password</button>
-          <a class="profile-reset-link" href="auth.html" data-profile-i18n="profileForgotPassword">Forgot your current password?</a>
-        </form>
-      </div>
-    </section>
-
     <section class="view about-view hidden" id="aboutView">
       <div class="page-heading"><div><p class="eyebrow" data-i18n="aboutEyebrow">A GENTLE DIGITAL PRACTICE</p><h1 data-i18n="aboutHeading">About this notebook</h1></div></div>
       <div class="about-card">
@@ -256,12 +157,6 @@
     </form>
   </dialog>
   <footer><span aria-hidden="true">✧</span> <span data-i18n="footer">A quiet space for your daily practice</span> <span aria-hidden="true">✧</span></footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth-utils.js"></script>
-  <script src="profile-i18n.js"></script>
-  <script src="auth-client.js"></script>
-  <script src="auth-client-home.js"></script>
-  <script src="profile-client.js"></script>
   <script src="daily-thoughts.js"></script>
   <script src="script.js"></script>
 </body>
