@@ -297,7 +297,8 @@ test("leaderboard UI copy is complete for every language in the selector", () =>
     "leaderboardResultCount"
   ];
 
-  assert.deepEqual(localizedCodes.sort(), Object.keys(leaderboardTranslations).sort());
+  assert.deepEqual(selectorCodes, ["hi", "en", "sa"]);
+  assert.ok(localizedCodes.every(code => Object.prototype.hasOwnProperty.call(leaderboardTranslations, code)));
   for (const language of localizedCodes) {
     for (const key of requiredKeys) {
       assert.equal(typeof leaderboardTranslations[language][key], "string", `${language}.${key}`);

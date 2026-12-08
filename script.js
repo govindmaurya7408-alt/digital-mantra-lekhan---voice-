@@ -1302,10 +1302,12 @@ function text(key, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name] === undefined ? `{${name}}` : String(values[name]));
 }
 
+const ALLOWED_LANGUAGES = new Set(["hi", "en", "sa"]);
+
 function getInitialLanguage() {
   try {
     const stored = localStorage.getItem(LANGUAGE_KEY);
-    return languages[stored] ? stored : "hi";
+    return ALLOWED_LANGUAGES.has(stored) ? stored : "hi";
   } catch (error) {
     console.error("Could not read the saved language preference.", error);
     return "hi";
@@ -1520,7 +1522,7 @@ const clockLabels = {
 };
 
 function setLanguage(language) {
-  currentLanguage = languages[language] ? language : "other";
+  currentLanguage = ALLOWED_LANGUAGES.has(language) ? language : "hi";
   translateInterface();
   try {
     localStorage.setItem(LANGUAGE_KEY, currentLanguage);
