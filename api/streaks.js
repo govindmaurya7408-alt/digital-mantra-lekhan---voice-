@@ -1,6 +1,7 @@
 "use strict";
 
 const { getDatabase, isMongoConfigured } = require("../lib/mongodb.js");
+const { getSessionUser } = require("../lib/auth.js");
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -39,27 +40,24 @@ function readJsonBody(request) {
   });
 }
 
-function resolveUserId(request, body) {
-  const url = new URL(request.url, "http://localhost");
-  const candidate = (body && body.userId)
-    || url.searchParams.get("userId")
-    || request.headers["x-user-id"]
-    || "default";
-  return String(candidate).trim() || "default";
-}
-
 module.exports = async function handler(request, response) {
   if (!isMongoConfigured()) {
     sendJson(response, 503, { error: "MONGODB_URI is not configured." });
     return;
   }
 
+  const session = getSessionUser(request);
+  if (!session) {
+    sendJson(response, 401, { error: "Authentication required." });
+    return;
+  }
+  const userId = session.userId;
+
   try {
     const db = await getDatabase();
     const collection = db.collection("user_streaks");
 
     if (request.method === "GET") {
-      const userId = resolveUserId(request);
       const streak = await collection.findOne({ userId }, { projection: { _id: 0 } });
       sendJson(response, 200, { streak: streak || null });
       return;
@@ -67,7 +65,6 @@ module.exports = async function handler(request, response) {
 
     if (request.method === "POST" || request.method === "PUT" || request.method === "PATCH") {
       const body = await readJsonBody(request);
-      const userId = resolveUserId(request, body);
       const now = new Date().toISOString();
 
       const streak = {

@@ -7,11 +7,17 @@ const pagesApiHandler = require("./api/pages.js");
 const customMantrasApiHandler = require("./api/custom-mantras.js");
 const profileApiHandler = require("./api/profile.js");
 const streaksApiHandler = require("./api/streaks.js");
+const authApiHandler = require("./api/auth.js");
 
 const port = Number(process.env.PORT || 3000);
 const files = {
   "/": { name: "index (1).html", type: "text/html; charset=utf-8" },
   "/index.html": { name: "index (1).html", type: "text/html; charset=utf-8" },
+  "/auth.html": { name: "auth.html", type: "text/html; charset=utf-8" },
+  "/auth-utils.js": { name: "auth-utils.js", type: "text/javascript; charset=utf-8" },
+  "/auth-page.js": { name: "auth-page.js", type: "text/javascript; charset=utf-8" },
+  "/profile-i18n.js": { name: "profile-i18n.js", type: "text/javascript; charset=utf-8" },
+  "/profile-client.js": { name: "profile-client.js", type: "text/javascript; charset=utf-8" },
   "/local-time.js": { name: "local-time.js", type: "text/javascript; charset=utf-8" },
   "/daily-thought-translations.js": {
     name: path.join("dist", "daily-thought-translations.js"),
@@ -36,6 +42,11 @@ const server = http.createServer((request, response) => {
   } catch (error) {
     response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Bad request");
+    return;
+  }
+
+  if (pathname === "/api/auth") {
+    authApiHandler(request, response);
     return;
   }
 

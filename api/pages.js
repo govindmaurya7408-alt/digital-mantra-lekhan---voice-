@@ -1,6 +1,7 @@
 "use strict";
 
 const { getDatabase, isMongoConfigured } = require("../lib/mongodb.js");
+const { getSessionUser } = require("../lib/auth.js");
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -39,27 +40,24 @@ function readJsonBody(request) {
   });
 }
 
-function resolveUserId(request, body) {
-  const url = new URL(request.url, "http://localhost");
-  const candidate = (body && body.userId)
-    || url.searchParams.get("userId")
-    || request.headers["x-user-id"]
-    || "default";
-  return String(candidate).trim() || "default";
-}
-
 module.exports = async function handler(request, response) {
   if (!isMongoConfigured()) {
     sendJson(response, 503, { error: "MONGODB_URI is not configured." });
     return;
   }
 
+  const session = getSessionUser(request);
+  if (!session) {
+    sendJson(response, 401, { error: "Authentication required." });
+    return;
+  }
+  const userId = session.userId;
+
   try {
     const db = await getDatabase();
     const collection = db.collection("mantra_pages");
 
     if (request.method === "GET") {
-      const userId = resolveUserId(request);
       const pages = await collection
         .find({ userId }, { projection: { _id: 0 } })
         .sort({ updatedAt: -1 })
@@ -74,7 +72,6 @@ module.exports = async function handler(request, response) {
         sendJson(response, 400, { error: "Page id is required." });
         return;
       }
-      const userId = resolveUserId(request, body);
       const now = new Date().toISOString();
       const page = {
         id: body.id.trim(),
@@ -101,7 +98,6 @@ module.exports = async function handler(request, response) {
     if (request.method === "DELETE") {
       const url = new URL(request.url, "http://localhost");
       const id = url.searchParams.get("id");
-      const userId = resolveUserId(request);
       if (!id) {
         sendJson(response, 400, { error: "Page id is required." });
         return;

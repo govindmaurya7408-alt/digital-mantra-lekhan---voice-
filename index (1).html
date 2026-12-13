@@ -19,9 +19,29 @@
       <button class="nav-link active" type="button" data-view="home" data-i18n="home">Home</button>
       <button class="nav-link" type="button" data-action="start" data-i18n="start">Start Mantra Lekhan</button>
       <button class="nav-link" type="button" data-view="saved" data-i18n="saved">My Saved Pages</button>
+      <button id="profileNav" class="nav-link" type="button" data-view="profile" data-profile-i18n="profileNav" hidden>My Profile</button>
       <button class="nav-link" type="button" data-view="about" data-i18n="about">About</button>
     </nav>
     <div class="header-controls">
+      <details id="profileMenu" class="profile-menu" hidden>
+        <summary id="profileSummary" aria-label="Account menu">
+          <span id="profileAvatarInitials" class="profile-avatar-badge" aria-hidden="true">ॐ</span>
+        </summary>
+        <div class="profile-popover">
+          <div class="profile-popover-header">
+            <strong id="profilePopoverName"></strong>
+            <button id="profileCloseButton" class="profile-close-button" type="button" aria-label="Close menu" title="Close">×</button>
+          </div>
+          <p id="profilePopoverEmail" class="profile-popover-email"></p>
+          <div class="profile-popover-links">
+            <button class="quiet-button" type="button" data-profile-nav="info" data-profile-i18n="myProfile">My Profile</button>
+            <button class="quiet-button" type="button" data-profile-nav="journey" data-profile-i18n="mySpiritualJourney">My Spiritual Journey</button>
+            <button class="quiet-button" type="button" data-profile-nav="password" data-profile-i18n="changePassword">Change Password</button>
+            <button id="signOutButton" class="quiet-button danger-button" type="button" data-profile-i18n="logout">Logout</button>
+          </div>
+        </div>
+      </details>
+      <a id="authLink" class="account-link" href="auth.html" data-profile-i18n="loginRegister">Login / Register</a>
       <label class="language-control">
         <span class="sr-only" data-i18n="language">Language</span>
         <select id="languageSelect" aria-label="भाषा" data-i18n-aria="language">
@@ -194,6 +214,141 @@
       <p class="storage-notice" data-i18n="storageNotice">Your pages are saved only in this browser. Clearing site data may erase them.</p>
     </section>
 
+    <section class="view profile-view hidden" id="profileView">
+      <div class="profile-header-card">
+        <div class="profile-header-identity">
+          <div id="profileHeaderAvatar" class="profile-avatar-large" aria-hidden="true">ॐ</div>
+          <div class="profile-header-meta">
+            <p class="eyebrow" data-profile-i18n="myAccount">MY ACCOUNT</p>
+            <h1 id="profileHeaderName">My Profile</h1>
+            <p id="profileHeaderEmail" class="profile-header-email"></p>
+            <p id="profileHeaderSince" class="profile-header-since"></p>
+          </div>
+        </div>
+        <div class="profile-header-actions">
+          <button id="profileEditToggleBtn" class="quiet-button" type="button" data-profile-i18n="editProfile">Edit Profile</button>
+          <button id="profileJumpPasswordBtn" class="quiet-button" type="button" data-profile-i18n="changePassword">Change Password</button>
+          <button id="profileLogoutBtn" class="quiet-button danger-button" type="button" data-profile-i18n="logout">Logout</button>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <!-- Personal Information / Edit Profile -->
+        <section id="profileInfoSection" class="profile-card" aria-labelledby="profileDetailsTitle">
+          <h2 id="profileDetailsTitle" data-profile-i18n="personalInfo">Personal Information</h2>
+          <form id="profileForm" novalidate>
+            <div class="profile-form-grid">
+              <label class="profile-field">
+                <span><span data-profile-i18n="firstName">First Name</span> <strong aria-hidden="true">*</strong></span>
+                <input id="profFirstName" name="firstName" type="text" maxlength="80" required readonly>
+              </label>
+              <label class="profile-field">
+                <span data-profile-i18n="middleName">Middle Name</span>
+                <input id="profMiddleName" name="middleName" type="text" maxlength="80" readonly>
+              </label>
+              <label class="profile-field">
+                <span><span data-profile-i18n="lastName">Last Name</span> <strong aria-hidden="true">*</strong></span>
+                <input id="profLastName" name="lastName" type="text" maxlength="80" required readonly>
+              </label>
+              <label class="profile-field">
+                <span data-profile-i18n="fullName">Full Name</span>
+                <input id="profFullName" type="text" readonly>
+              </label>
+              <div class="profile-field">
+                <span><span data-profile-i18n="mobileNumber">Mobile Number</span> <strong aria-hidden="true">*</strong></span>
+                <div class="mobile-input-group">
+                  <select id="profCountryCode" name="countryCode" disabled>
+                    <option value="+91">India (+91)</option>
+                    <option value="+1">USA / Canada (+1)</option>
+                    <option value="+44">UK (+44)</option>
+                    <option value="+61">Australia (+61)</option>
+                    <option value="+971">UAE (+971)</option>
+                    <option value="+65">Singapore (+65)</option>
+                    <option value="+977">Nepal (+977)</option>
+                    <option value="OTHER">Other (+)</option>
+                  </select>
+                  <input id="profMobileNumber" name="mobileNumber" type="tel" maxlength="18" required readonly>
+                </div>
+              </div>
+              <label class="profile-field">
+                <span data-profile-i18n="gmailAddress">Gmail Address</span>
+                <input id="profEmail" type="email" readonly>
+              </label>
+              <label class="profile-field">
+                <span><span data-profile-i18n="dateOfBirth">Date of Birth</span> <strong aria-hidden="true">*</strong></span>
+                <input id="profDateOfBirth" name="dateOfBirth" type="date" required readonly>
+              </label>
+              <label class="profile-field">
+                <span><span data-profile-i18n="age">Age</span> <small data-profile-i18n="ageAuto">(Auto-calculated)</small></span>
+                <input id="profAge" type="text" readonly>
+              </label>
+            </div>
+            <p id="profileSaveStatus" class="profile-form-status" role="status" aria-live="polite" hidden></p>
+            <div id="profileEditActions" class="profile-edit-actions hidden">
+              <button id="profileSaveBtn" class="primary-button" type="submit" data-profile-i18n="saveChanges">Save Changes</button>
+              <button id="profileCancelBtn" class="quiet-button" type="button" data-profile-i18n="cancel">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- My Spiritual Journey -->
+        <section id="profileJourneySection" class="profile-card" aria-labelledby="profileJourneyTitle">
+          <p class="eyebrow" data-profile-i18n="sadhanaOverview">SADHANA OVERVIEW</p>
+          <h2 id="profileJourneyTitle" data-profile-i18n="mySpiritualJourney">My Spiritual Journey</h2>
+          <div class="journey-stats-grid">
+            <article class="dashboard-stat"><span data-profile-i18n="totalMantrasWritten">Total Mantras Written</span><strong id="journeyTotalMantras">0</strong></article>
+            <article class="dashboard-stat"><span data-profile-i18n="mantraWritingDays">Mantra-Writing Days</span><strong id="journeyWritingDays">0</strong></article>
+            <article class="dashboard-stat"><span data-profile-i18n="currentStreak">Current Streak</span><strong id="journeyCurrentStreak">0 days</strong></article>
+            <article class="dashboard-stat"><span data-profile-i18n="longestStreak">Longest Streak</span><strong id="journeyLongestStreak">0 days</strong></article>
+            <article class="dashboard-stat"><span data-profile-i18n="totalCoinsEarned">Total Coins Earned</span><strong id="journeyTotalCoins">0</strong></article>
+            <article class="dashboard-stat"><span data-profile-i18n="savedPages">Saved Pages</span><strong id="journeySavedPages">0</strong></article>
+          </div>
+          <div class="journey-subsection">
+            <h3 data-profile-i18n="rewardsAchievements">Rewards &amp; Achievements Unlocked</h3>
+            <div id="journeyAchievements" class="journey-badges"></div>
+          </div>
+          <div class="journey-subsection">
+            <h3 data-profile-i18n="recentActivity">Recent Mantra-Writing Activity</h3>
+            <ul id="journeyRecentActivity" class="journey-activity-list"></ul>
+          </div>
+        </section>
+
+        <!-- Change Password -->
+        <section id="profilePasswordSection" class="profile-card" aria-labelledby="profilePasswordTitle">
+          <h2 id="profilePasswordTitle" data-profile-i18n="changePassword">Change Password</h2>
+          <p class="profile-password-help" data-profile-i18n="passwordHelp">Verify your current password to choose a new password (minimum 8 characters).</p>
+          <form id="profilePasswordForm" novalidate>
+            <div class="profile-form-grid">
+              <label class="profile-field profile-field-wide">
+                <span><span data-profile-i18n="currentPassword">Current Password</span> <strong aria-hidden="true">*</strong></span>
+                <span class="password-control">
+                  <input id="profileCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
+                  <button class="password-toggle" type="button" data-profile-password-toggle="profileCurrentPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="show">Show</button>
+                </span>
+              </label>
+              <label class="profile-field">
+                <span><span data-profile-i18n="newPassword">New Password</span> <strong aria-hidden="true">*</strong></span>
+                <span class="password-control">
+                  <input id="profileNewPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="8">
+                  <button class="password-toggle" type="button" data-profile-password-toggle="profileNewPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="show">Show</button>
+                </span>
+                <small id="profilePasswordStrength" class="field-hint" data-profile-i18n="passwordHint">Minimum 8 characters.</small>
+              </label>
+              <label class="profile-field">
+                <span><span data-profile-i18n="confirmNewPassword">Confirm New Password</span> <strong aria-hidden="true">*</strong></span>
+                <span class="password-control">
+                  <input id="profileConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required minlength="8">
+                  <button class="password-toggle" type="button" data-profile-password-toggle="profileConfirmPassword" aria-label="Show password" aria-pressed="false" data-profile-i18n="show">Show</button>
+                </span>
+              </label>
+            </div>
+            <p id="profilePasswordStatus" class="profile-form-status" role="status" aria-live="polite" hidden></p>
+            <button id="profilePasswordSaveBtn" class="primary-button" type="submit" data-profile-i18n="updatePassword">Update Password</button>
+          </form>
+        </section>
+      </div>
+    </section>
+
     <section class="view about-view hidden" id="aboutView">
       <div class="page-heading"><div><p class="eyebrow" data-i18n="aboutEyebrow">A GENTLE DIGITAL PRACTICE</p><h1 data-i18n="aboutHeading">About this notebook</h1></div></div>
       <div class="about-card">
@@ -234,6 +389,9 @@
   </dialog>
   <footer><span aria-hidden="true">✧</span> <span data-i18n="footer">A quiet space for your daily practice</span> <span aria-hidden="true">✧</span> <a href="privacy.html" data-i18n="privacyLink">Privacy</a></footer>
   </div>
+  <script src="auth-utils.js"></script>
+  <script src="profile-i18n.js"></script>
+  <script src="profile-client.js"></script>
   <script src="local-time.js"></script>
   <script src="daily-thought-translations.js"></script>
   <script src="daily-thoughts.js"></script>

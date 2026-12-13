@@ -1426,6 +1426,7 @@ const elements = {
     home: document.getElementById("homeView"),
     writer: document.getElementById("writerView"),
     saved: document.getElementById("savedView"),
+    profile: document.getElementById("profileView"),
     about: document.getElementById("aboutView")
   },
   language: document.getElementById("languageSelect"),
@@ -1702,7 +1703,7 @@ function storePages() {
 }
 
 function currentAccountUser() {
-  return null;
+  return window.MantraAccount ? window.MantraAccount.getUser() : null;
 }
 
 function getStreakScope() {
@@ -2868,14 +2869,44 @@ function setLanguage(language) {
   if (!elements.views.saved.classList.contains("hidden")) renderSavedPages();
 }
 
+function buildSpiritualJourneyStats() {
+  const snapshot = streakStore ? streakStore.getSnapshot(activeTimeZone) : null;
+  const totalMantrasFromPages = pages.reduce((sum, page) => (
+    sum + (Array.isArray(page.lines) ? page.lines.filter(l => String(l || "").trim()).length : 0)
+  ), 0);
+  const totalMantras = snapshot ? Math.max(snapshot.totalWritten || 0, totalMantrasFromPages) : totalMantrasFromPages;
+  const recentPages = [...pages]
+    .sort((a, b) => Date.parse(b.updatedAt || b.createdAt || 0) - Date.parse(a.updatedAt || a.createdAt || 0))
+    .slice(0, 5);
+  return {
+    totalMantras,
+    writingDays: snapshot ? (snapshot.writingDays || 0) : 0,
+    currentStreak: snapshot ? (snapshot.currentStreak || 0) : 0,
+    longestStreak: snapshot ? (snapshot.longestStreak || 0) : 0,
+    coins: snapshot ? (snapshot.coins || 0) : 0,
+    savedPagesCount: pages.length,
+    achievements: snapshot && Array.isArray(snapshot.achievements) ? snapshot.achievements : [],
+    recentPages
+  };
+}
+
 function showView(name) {
+  if (name === "profile" && window.MantraAccount && !window.MantraAccount.getUser()) {
+    window.MantraAccount.requireAuth("profile");
+    return;
+  }
   if (name !== "writer" && voiceRecognition) voiceRecognition.stop();
-  Object.entries(elements.views).forEach(([viewName, node]) => node.classList.toggle("hidden", viewName !== name));
+  Object.entries(elements.views).forEach(([viewName, node]) => {
+    if (node) node.classList.toggle("hidden", viewName !== name);
+  });
   document.querySelectorAll(".nav-link").forEach(button => {
     const isActive = button.dataset.view === name || (name === "writer" && button.dataset.action === "start");
     button.classList.toggle("active", isActive);
   });
   if (name === "saved") renderSavedPages();
+  if (name === "profile" && window.MantraAccount) {
+    window.MantraAccount.renderJourneyStats(buildSpiritualJourneyStats());
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -3661,6 +3692,7 @@ async function handleSavedAction(event) {
   const page = pages.find(item => item.id === button.dataset.pageId);
   if (!page) return;
   if (button.dataset.pageAction === "open") {
+    if (window.MantraAccount && !window.MantraAccount.requireAuth("write")) return;
     openPage(page.id);
   }
   if (button.dataset.pageAction === "rename") {
@@ -3759,6 +3791,7 @@ document.addEventListener("click", event => {
   if (!action) return;
   switch (action.dataset.action) {
     case "start":
+      if (window.MantraAccount && !window.MantraAccount.requireAuth("write")) return;
       startNewPage();
       break;
     case "save": saveActivePage(); break;
@@ -3823,7 +3856,52 @@ ensureStreakStore();
 makeLines();
 renderStreakDashboard();
 renderSavedPages();
-if (new URLSearchParams(window.location.search).get("continue") === "write") {
+window.addEventListener("mantra:open-profile", event => {
+  showView("profile");
+  const sectionMap = {
+    info: "profileInfoSection",
+    journey: "profileJourneySection",
+    password: "profilePasswordSection"
+  };
+  const targetId = sectionMap[event.detail && event.detail.section];
+  if (targetId) {
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+window.addEventListener("mantra:auth-changed", event => {
+  const user = event.detail && event.detail.user;
+  if (user) {
+    syncCustomMantras();
+    syncPagesFromMongo();
+    if (user.preferredTimezone && !preferredTimeZone) {
+      preferredTimeZone = user.preferredTimezone;
+      updateClock();
+    }
+  } else {
+    if (
+      !elements.views.writer.classList.contains("hidden")
+      || (elements.views.profile && !elements.views.profile.classList.contains("hidden"))
+    ) {
+      showView("home");
+    }
+  }
+});
+
+if (window.MantraAccount) {
+  window.MantraAccount.loadSession().then(user => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("continue") === "write") {
+      if (user) startNewPage();
+      else window.MantraAccount.requireAuth("write");
+    } else if (params.get("view") === "dashboard") {
+      showView("saved");
+    } else if (params.get("view") === "profile") {
+      showView("profile");
+    }
+  });
+} else if (new URLSearchParams(window.location.search).get("continue") === "write") {
   startNewPage();
 } else if (new URLSearchParams(window.location.search).get("view") === "dashboard") {
   showView("saved");

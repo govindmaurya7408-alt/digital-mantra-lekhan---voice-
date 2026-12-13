@@ -1,6 +1,7 @@
 "use strict";
 
 const { getDatabase, isMongoConfigured } = require("../lib/mongodb.js");
+const { getSessionUser } = require("../lib/auth.js");
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -39,27 +40,24 @@ function readJsonBody(request) {
   });
 }
 
-function resolveUserId(request, body) {
-  const url = new URL(request.url, "http://localhost");
-  const candidate = (body && body.userId)
-    || url.searchParams.get("userId")
-    || request.headers["x-user-id"]
-    || "default";
-  return String(candidate).trim() || "default";
-}
-
 module.exports = async function handler(request, response) {
   if (!isMongoConfigured()) {
     sendJson(response, 503, { error: "MONGODB_URI is not configured." });
     return;
   }
 
+  const session = getSessionUser(request);
+  if (!session) {
+    sendJson(response, 401, { error: "Authentication required." });
+    return;
+  }
+  const userId = session.userId;
+
   try {
     const db = await getDatabase();
     const collection = db.collection("custom_mantras");
 
     if (request.method === "GET") {
-      const userId = resolveUserId(request);
       const records = await collection
         .find({ userId }, { projection: { _id: 0, mantra: 1, createdAt: 1 } })
         .sort({ createdAt: 1 })
@@ -70,7 +68,6 @@ module.exports = async function handler(request, response) {
 
     if (request.method === "POST") {
       const body = await readJsonBody(request);
-      const userId = resolveUserId(request, body);
       const mantra = typeof body.mantra === "string" ? body.mantra.trim() : "";
       if (!mantra || mantra.length > 500) {
         sendJson(response, 400, { error: "A valid mantra (1-500 chars) is required." });

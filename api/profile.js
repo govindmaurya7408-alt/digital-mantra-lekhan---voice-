@@ -1,6 +1,8 @@
 "use strict";
 
 const { getDatabase, isMongoConfigured } = require("../lib/mongodb.js");
+const { getSessionUser, sanitizeUserProfile } = require("../lib/auth.js");
+const { validateProfileUpdateInput } = require("../auth-utils.js");
 
 function sendJson(response, statusCode, payload) {
   response.writeHead(statusCode, {
@@ -39,18 +41,15 @@ function readJsonBody(request) {
   });
 }
 
-function resolveUserId(request, body) {
-  const url = new URL(request.url, "http://localhost");
-  const candidate = (body && body.userId)
-    || url.searchParams.get("userId")
-    || request.headers["x-user-id"]
-    || "default";
-  return String(candidate).trim() || "default";
-}
-
 module.exports = async function handler(request, response) {
   if (!isMongoConfigured()) {
     sendJson(response, 503, { error: "MONGODB_URI is not configured." });
+    return;
+  }
+
+  const session = getSessionUser(request);
+  if (!session) {
+    sendJson(response, 401, { error: "Authentication required." });
     return;
   }
 
@@ -59,43 +58,66 @@ module.exports = async function handler(request, response) {
     const collection = db.collection("users");
 
     if (request.method === "GET") {
-      const userId = resolveUserId(request);
-      const profile = await collection.findOne({ userId }, { projection: { _id: 0 } });
-      sendJson(response, 200, { profile: profile || null });
+      const userDoc = await collection.findOne({ userId: session.userId });
+      sendJson(response, 200, { profile: sanitizeUserProfile(userDoc) });
       return;
     }
 
     if (request.method === "POST" || request.method === "PUT" || request.method === "PATCH") {
       const body = await readJsonBody(request);
-      const userId = resolveUserId(request, body);
-      const now = new Date().toISOString();
-      const existing = await collection.findOne({ userId });
 
-      const updateFields = {
-        userId,
-        firstName: typeof body.firstName === "string" ? body.firstName.trim().slice(0, 80) : (existing?.firstName || ""),
-        middleName: typeof body.middleName === "string" ? body.middleName.trim().slice(0, 80) : (existing?.middleName || ""),
-        lastName: typeof body.lastName === "string" ? body.lastName.trim().slice(0, 80) : (existing?.lastName || ""),
-        mobileNumber: typeof body.mobileNumber === "string" ? body.mobileNumber.trim().slice(0, 24) : (existing?.mobileNumber || ""),
-        gender: typeof body.gender === "string" ? body.gender.trim() : (existing?.gender || ""),
-        dateOfBirth: typeof body.dateOfBirth === "string" ? body.dateOfBirth.trim() : (existing?.dateOfBirth || ""),
-        preferredTimezone: typeof body.preferredTimezone === "string" ? body.preferredTimezone.trim() : (existing?.preferredTimezone || ""),
-        updatedAt: now
-      };
-      if (typeof body.email === "string" && body.email.trim()) {
-        updateFields.email = body.email.trim().toLowerCase();
+      // Allow lightweight timezone-only updates without requiring full profile fields
+      if (body && typeof body.preferredTimezone === "string" && Object.keys(body).length === 1) {
+        await collection.updateOne(
+          { userId: session.userId },
+          { $set: { preferredTimezone: body.preferredTimezone.trim(), updatedAt: new Date().toISOString() } }
+        );
+        const updated = await collection.findOne({ userId: session.userId });
+        sendJson(response, 200, { profile: sanitizeUserProfile(updated) });
+        return;
       }
-      if (!existing) {
-        updateFields.createdAt = now;
+
+      const validation = validateProfileUpdateInput(body);
+      if (!validation.valid) {
+        sendJson(response, 400, { error: validation.error });
+        return;
+      }
+
+      const {
+        firstName,
+        middleName,
+        lastName,
+        countryCode,
+        mobileNumber,
+        dateOfBirth
+      } = validation.data;
+
+      const duplicateMobile = await collection.findOne(
+        { mobileNumber, userId: { $ne: session.userId } },
+        { projection: { _id: 1 } }
+      );
+      if (duplicateMobile) {
+        sendJson(response, 409, { error: "Another account is already using this mobile number." });
+        return;
       }
 
       await collection.updateOne(
-        { userId },
-        { $set: updateFields },
-        { upsert: true }
+        { userId: session.userId },
+        {
+          $set: {
+            firstName,
+            middleName,
+            lastName,
+            countryCode,
+            mobileNumber,
+            dateOfBirth,
+            updatedAt: new Date().toISOString()
+          }
+        }
       );
-      const profile = await collection.findOne({ userId }, { projection: { _id: 0 } });
-      sendJson(response, 200, { profile });
+
+      const updated = await collection.findOne({ userId: session.userId });
+      sendJson(response, 200, { profile: sanitizeUserProfile(updated) });
       return;
     }
 

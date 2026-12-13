@@ -6,6 +6,11 @@ const path = require("node:path");
 const outputDirectory = path.join(__dirname, "dist");
 const files = [
   { source: "index (1).html", output: "index.html" },
+  { source: "auth.html", output: "auth.html" },
+  { source: "auth-utils.js", output: "auth-utils.js" },
+  { source: "auth-page.js", output: "auth-page.js" },
+  { source: "profile-i18n.js", output: "profile-i18n.js" },
+  { source: "profile-client.js", output: "profile-client.js" },
   { source: "local-time.js", output: "local-time.js" },
   { source: "daily-thoughts.js", output: "daily-thoughts.js" },
   { source: "streak-system.js", output: "streak-system.js" },
