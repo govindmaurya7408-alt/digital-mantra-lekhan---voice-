@@ -5,6 +5,7 @@ const PAGES_STORAGE_PREFIX = "mantraLekhan.pages.v1";
 const CUSTOM_MANTRAS_STORAGE_PREFIX = "mantraLekhan.customMantras.v1";
 const DRAFT_STORAGE_PREFIX = "mantraLekhan.draft.v1";
 const LANGUAGE_KEY = "mantraLekhan.language.v1";
+const ALLOWED_LANGUAGES = new Set(["hi", "en", "sa"]);
 const THEME_KEY = "mantraLekhan.theme.v1";
 const TOTAL_LINES = 30;
 
@@ -1302,8 +1303,6 @@ function text(key, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name] === undefined ? `{${name}}` : String(values[name]));
 }
 
-const ALLOWED_LANGUAGES = new Set(["hi", "en", "sa"]);
-
 function getInitialLanguage() {
   try {
     const stored = localStorage.getItem(LANGUAGE_KEY);
@@ -1545,7 +1544,10 @@ function setLanguage(language) {
 function showView(name) {
   if (name !== "writer" && voiceRecognition) voiceRecognition.stop();
   Object.entries(elements.views).forEach(([viewName, node]) => node.classList.toggle("hidden", viewName !== name));
-  document.querySelectorAll(".nav-link[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
+  document.querySelectorAll(".nav-link").forEach(button => {
+    const isActive = button.dataset.view === name || (name === "writer" && button.dataset.action === "start");
+    button.classList.toggle("active", isActive);
+  });
   if (name === "saved") renderSavedPages();
   if (name === "writer") resizeWritingLines();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2146,10 +2148,7 @@ function handleSavedAction(event) {
   const page = pages.find(item => item.id === button.dataset.pageId);
   if (!page) return;
   if (button.dataset.pageAction === "open") {
-    window.MantraAuthClient.withSignedInUser(
-      () => openPage(page.id),
-      { type: "open", pageId: page.id }
-    );
+    openPage(page.id);
   }
   if (button.dataset.pageAction === "rename") {
     const nextTitle = window.prompt(text("renamePrompt"), page.title);
@@ -2196,7 +2195,7 @@ document.addEventListener("click", event => {
   if (!action) return;
   switch (action.dataset.action) {
     case "start":
-      window.MantraAuthClient.withSignedInUser(startNewPage, { type: "start" });
+      startNewPage();
       break;
     case "save": saveActivePage(); break;
     case "clear": clearPage(); break;
@@ -2234,17 +2233,7 @@ applyTheme(currentTheme);
 translateInterface();
 makeLines();
 if (new URLSearchParams(window.location.search).get("continue") === "write") {
-  window.MantraAuthClient.withSignedInUser(() => {
-    const pendingAction = window.MantraAuthClient.consumePendingWrite();
-    if (pendingAction && pendingAction.type === "open") {
-      openPage(pendingAction.pageId);
-    } else if (pendingAction && pendingAction.type === "resume" && !loadDraft() && pages.length) {
-      const mostRecent = [...pages].sort((a, b) => Date.parse(b.updatedAt || b.createdAt) - Date.parse(a.updatedAt || a.createdAt))[0];
-      openPage(mostRecent.id);
-    } else {
-      startNewPage();
-    }
-  });
+  startNewPage();
 }
 window.setInterval(updateClock, 1000);
 window.addEventListener("beforeunload", event => {

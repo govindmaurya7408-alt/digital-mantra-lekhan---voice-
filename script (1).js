@@ -4,6 +4,7 @@ const BROWSER_ID_KEY = "mantraLekhan.browserId.v1";
 const PAGES_STORAGE_PREFIX = "mantraLekhan.pages.v1";
 const DRAFT_STORAGE_PREFIX = "mantraLekhan.draft.v1";
 const LANGUAGE_KEY = "mantraLekhan.language.v1";
+const ALLOWED_LANGUAGES = new Set(["hi", "en", "sa"]);
 const THEME_KEY = "mantraLekhan.theme.v1";
 const TOTAL_LINES = 30;
 
@@ -1150,13 +1151,6 @@ Object.entries(translationCompletions).forEach(([code, additions]) => {
   translations[code] = { ...(translations[code] || {}), ...additions };
 });
 
-if (!window.MantraLeaderboardTranslations) {
-  throw new Error("Leaderboard translations did not load.");
-}
-Object.entries(window.MantraLeaderboardTranslations).forEach(([code, additions]) => {
-  translations[code] = { ...(translations[code] || {}), ...additions };
-});
-
 Object.assign(translations.en, {
   leaderboardNav: "Leaderboard",
   leaderboardEyebrow: "COMMUNITY SADHANA",
@@ -1656,8 +1650,6 @@ function text(key, values = {}) {
   return template.replace(/\{(\w+)\}/g, (_, name) => values[name] === undefined ? `{${name}}` : String(values[name]));
 }
 
-const ALLOWED_LANGUAGES = new Set(["hi", "en", "sa"]);
-
 function getInitialLanguage() {
   try {
     const stored = localStorage.getItem(LANGUAGE_KEY);
@@ -1710,7 +1702,7 @@ function storePages() {
 }
 
 function currentAccountUser() {
-  return window.MantraProfileState && window.MantraProfileState.user;
+  return null;
 }
 
 function getStreakScope() {
@@ -1974,23 +1966,8 @@ function celebrateStreakCompletion(rewards) {
 }
 
 function renderAccountDashboard() {
-  const user = currentAccountUser();
-  elements.accountDashboard.hidden = !user;
-  const accountPages = pages.filter(page => page.isCloud);
-  const accountLines = accountPages.reduce((total, page) => (
-    total + page.lines.filter(line => String(line || "").trim()).length
-  ), 0);
-  const profile = window.MantraProfileState && window.MantraProfileState.profile;
-  const metadata = user && user.user_metadata;
-  const name = profile && profile.first_name
-    || metadata && (metadata.first_name || metadata.name)
-    || "there";
-  elements.dashboardGreeting.textContent = text("dashboardGreeting", { name });
-  elements.dashboardPageCount.textContent = String(accountPages.length);
-  elements.dashboardLineCount.textContent = String(accountLines);
-  elements.importLocalPages.hidden = !user || !pages.some(page => !page.isCloud);
   elements.storageNotices.forEach(node => {
-    node.textContent = text(user ? "storageAccountNotice" : "storageLocalNotice");
+    node.textContent = text("storageLocalNotice");
   });
 }
 
@@ -2850,7 +2827,6 @@ function translateInterface() {
   updateClock();
   if (elements.locationPromptDialog.open) renderLocationPrompt();
   renderStreakDashboard();
-  renderLeaderboard();
   updateProgress();
   updateVoiceButton();
   window.dispatchEvent(new CustomEvent("mantra:languagechange", {
@@ -2895,11 +2871,11 @@ function setLanguage(language) {
 function showView(name) {
   if (name !== "writer" && voiceRecognition) voiceRecognition.stop();
   Object.entries(elements.views).forEach(([viewName, node]) => node.classList.toggle("hidden", viewName !== name));
-  document.querySelectorAll(".nav-link[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === name));
+  document.querySelectorAll(".nav-link").forEach(button => {
+    const isActive = button.dataset.view === name || (name === "writer" && button.dataset.action === "start");
+    button.classList.toggle("active", isActive);
+  });
   if (name === "saved") renderSavedPages();
-  if (name === "leaderboard") {
-    loadLeaderboardSnapshot({ search: elements.leaderboardSearch.value, offset: 0 });
-  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
